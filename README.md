@@ -125,7 +125,7 @@ messages[3] role=system     chars≈6786   # 当前系统指令
 
 ## 安装
 
-要求 DSH `0.3.0-rc.2`（验证版本），Node 运行环境由 DSH 提供；本包运行依赖 `@deepseek-ai/cordis@4.2.0`、`@deepseek-ai/dsh-compaction@0.3.0-rc.2`、`@deepseek-ai/dsh-llm@0.3.0-rc.2`，在安装时由包管理器解析。
+要求 DSH `0.3.0-rc.2`（验证版本），Node 运行环境由 DSH 提供；官方 `@deepseek-ai/cordis@4.2.0`、`@deepseek-ai/dsh-compaction@0.3.0-rc.2`、`@deepseek-ai/dsh-llm@0.3.0-rc.2` 按 dshmarket 贡献规范声明为 `peerDependencies`（开发/测试时同时列于 devDependencies），由 DSH 组合及包管理器解析。
 
 - **Release 包**：从 [Releases](https://github.com/JY129279/dsh-context-compression-options/releases) 下载版本化 tgz 或稳定别名 tgz；在 DSH **插件 → 添加插件** 安装本地包，或命令行 `dsh plugin --profile <profile> add <tgz 绝对路径>`，随后重启/重载该 profile。
 - **本地目录开发**：`dsh plugin --profile <测试profile> add E:\Work\dsh-context-compression-options`。会链接当前工作区；修改客户端 `client.js` 后重新打开页面，修改 Host `src/*` 后重载/重启该隔离实例。
