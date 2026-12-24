@@ -1,0 +1,79 @@
+{
+  "startedAt": "2026-12-24T22:21:44.242Z",
+  "checks": {
+    "initial": {
+      "directory": "E:\\Work\\dsh-context-compression-options\\.verify\\home\\dsh-context-compression-options\\snapshots",
+      "writable": true,
+      "snapshotIds": [
+        "snap-1798150611531-ab2aef46",
+        "snap-1798150608191-04482360",
+        "snap-1798150597107-454e3b6d"
+      ]
+    },
+    "invalidPath": {
+      "message": "保存失败，原设置与旧引用保持不变：新保存位置验证失败，已保留原设置。目录不可创建或不可写：EEXIST: file already exists, mkdir 'E:\\Work\\dsh-context-compression-options\\.verify\\not-a-directory.txt'",
+      "directoryUnchanged": true,
+      "refsUnchanged": true
+    },
+    "migrate": {
+      "message": "设置已保存并持久化；重启后生效。 新目录验证通过；3 份现有快照已复制并校验，引用已切换；旧目录副本保留作为备份，未删除。",
+      "newDirectory": "E:\\Work\\dsh-context-compression-options\\.verify\\relocated-snapshots",
+      "migrated": 3,
+      "oldCopiesRetained": true,
+      "defaultDays": 9,
+      "leadHours": 12
+    },
+    "timeTravelFixture": {
+      "expired": [
+        "snap-1798150597107-454e3b6d",
+        "snap-1798150608191-04482360"
+      ],
+      "due": "snap-1798150611531-ab2aef46",
+      "note": "only isolated .verify plugin index changed for UI reminder acceptance"
+    },
+    "reminderModal": {
+      "expiredIds": [
+        "snap-1798150597107-454e3b6d",
+        "snap-1798150608191-04482360"
+      ],
+      "dueIds": [
+        "snap-1798150611531-ab2aef46"
+      ],
+      "textHead": "快照到期提醒 请选择延期或清理；到期不会静默删除。查看和回退不会自动续期。 自定义延期天数 到期项全部延期 清理全部到期项 查看存档 已到期（应用关闭期间错过的提醒也在这里列出） #1 · 压缩前快照 · snap-1798150597107-454e3b6d 会话 session-4854869e-b72f-40ec-89f0-837eb8d9b6f8 · 冻结 2026/12/25 06:16:37 · 到期 2026/12/25 04:21:49 · 19.4 KiB 延期 7 天 清理副本 #1 · 压缩前快照 · snap-1798150608191-04482360 会话 session-00000000-0000-4000-8000-000000000002 · 冻结 2026/12/25 06:16:48 · 到期 2026/12/25 05:21:49 · 24.8 KiB 延期 7 天 清理副本 即将到期 #2 · 回退前安全副本 · snap-1798150611531-ab2aef46 会话 session-00000000-0000-4000-8000-000000000002 · 冻结 2026/12/25 06:16:51 · 到期 2026/12/25 07:21:49 · 41.1 KiB 延期 7 天 稍后提醒（24 小时） 到期只影响本插件外置"
+    },
+    "cleanupBoundary": {
+      "cleaned": "snap-1798150597107-454e3b6d",
+      "otherExpiredStillPresent": "snap-1798150608191-04482360",
+      "originalSessionDirsUnchanged": true
+    },
+    "extendDue": {
+      "id": "snap-1798150611531-ab2aef46",
+      "oldExpiresAt": 1798154509603,
+      "newExpiresAt": 1798759309603,
+      "daysAddedFromExistingExpiry": 7
+    },
+    "afterExplicitActions": {
+      "remainingSnapshots": [
+        "snap-1798150611531-ab2aef46",
+        "snap-1798150608191-04482360"
+      ],
+      "noticeCount": 0,
+      "originalsUntouched": true,
+      "remainingExpiredExtended": {
+        "id": "snap-1798150608191-04482360",
+        "newExpiresAt": 1798755764038
+      }
+    }
+  },
+  "screenshots": [
+    "screenshots/13-settings-invalid-path.png",
+    "screenshots/14-settings-migrated.png",
+    "screenshots/15-expiry-reminders-merged.png",
+    "screenshots/16-reminders-resolved.png"
+  ],
+  "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: '快照到期提醒' }).getByRole('button', { name: '到期项全部延期' })\u001b[22m\n\n    at E:\\Work\\dsh-context-compression-options\\scripts\\verify-settings-reminders.mjs:77:56",
+  "logs": [
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  ],
+  "finishedAt": "2026-12-24T22:22:44.049Z"
+}

@@ -1,0 +1,98 @@
+{
+  "name": "dsh-context-compression-options",
+  "version": "1.0.0",
+  "description": "上下文压缩选项：按上下文保留优先级榜接管 DSH 压缩重建，包含全部用户输入榜单、逐条手动定级、压缩前存档、原地回退与可迁移快照设置。",
+  "license": "MIT",
+  "author": "JY129279",
+  "homepage": "https://github.com/JY129279/dsh-context-compression-options#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JY129279/dsh-context-compression-options.git"
+  },
+  "bugs": {
+    "url": "https://github.com/JY129279/dsh-context-compression-options/issues"
+  },
+  "type": "module",
+  "sideEffects": [
+    "./client.js"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "src",
+    "presets",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "PRODUCT.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.2",
+    "node": ">=20"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": [
+        "./cordis.patch.yml",
+        "./presets/takeover-standard.patch.yml",
+        "./presets/takeover-chat.patch.yml",
+        "./presets/takeover-ptc.patch.yml",
+        "./presets/takeover-minimal.patch.yml",
+        "./presets/takeover-cordis.patch.yml"
+      ]
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
+      ]
+    }
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "context",
+    "compaction",
+    "context-compression",
+    "deepseek-harness"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check": "node --check index.js && node --check client.js && node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@deepseek-ai/cordis": "4.2.0",
+    "@deepseek-ai/dsh-compaction": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-llm": "0.3.0-rc.2"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-session": "0.3.0-rc.2"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-session": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@deepseek-ai/dsh-session-data-persisted": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-session-persistence-jsonl": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-session-store": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-token-meter": "0.3.0-rc.2",
+    "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

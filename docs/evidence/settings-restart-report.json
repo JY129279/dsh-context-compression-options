@@ -1,0 +1,18 @@
+{
+  "dir": "E:\\Work\\dsh-context-compression-options\\.verify\\relocated-snapshots",
+  "writable": true,
+  "days": 9,
+  "lead": 12,
+  "snaps": [
+    {
+      "id": "snap-1798150611531-ab2aef46",
+      "verification": "ok",
+      "path": "E:\\Work\\dsh-context-compression-options\\.verify\\relocated-snapshots\\snap-1798150611531-ab2aef46.json"
+    },
+    {
+      "id": "snap-1798150608191-04482360",
+      "verification": "ok",
+      "path": "E:\\Work\\dsh-context-compression-options\\.verify\\relocated-snapshots\\snap-1798150608191-04482360.json"
+    }
+  ]
+}

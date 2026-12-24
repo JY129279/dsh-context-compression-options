@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Context compression options",
+    "description": "Replaces the DSH compaction backend with a local context-retention priority board: all trusted user inputs, manual overrides and notes, independent pre-compression snapshots, same-session rollback to a plugin-frozen and rebuilt restoration card (not a lossless revival of native assistant/tool nodes), expiry reminders and a movable snapshot directory. Local-only.",
+    "detail": "docs/DETAIL.md"
+  }
+}

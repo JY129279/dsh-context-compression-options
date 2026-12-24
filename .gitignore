@@ -1,0 +1,8 @@
+node_modules/
+.verify/
+.release-artifacts/
+*.tgz
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

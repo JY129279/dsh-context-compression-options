@@ -1,0 +1,276 @@
+{
+  "startedAt": "2026-12-24T22:16:25.278Z",
+  "sessionId": "session-4854869e-b72f-40ec-89f0-837eb8d9b6f8",
+  "checks": {
+    "tabTitle": [
+      "对话",
+      "轨迹",
+      "上下文压缩选项"
+    ],
+    "boardMetrics": {
+      "viewport": [
+        1680,
+        1050
+      ],
+      "root": {
+        "clientWidth": 1393,
+        "scrollWidth": 1393
+      },
+      "rows": [
+        {
+          "seq": 2,
+          "clamp": "2",
+          "overflow": "hidden",
+          "lineHeight": 20.925,
+          "clientHeight": 21,
+          "scrollHeight": 21,
+          "selectVisible": true,
+          "locateVisible": true,
+          "meta": "#1 事件 #2 2026/12/25 06:07:48 S · 自动 活跃原文"
+        },
+        {
+          "seq": 8,
+          "clamp": "2",
+          "overflow": "hidden",
+          "lineHeight": 20.925,
+          "clientHeight": 42,
+          "scrollHeight": 356,
+          "selectVisible": true,
+          "locateVisible": true,
+          "meta": "#2 事件 #8 2026/12/25 06:07:48 C · 自动 活跃原文"
+        },
+        {
+          "seq": 14,
+          "clamp": "2",
+          "overflow": "hidden",
+          "lineHeight": 20.925,
+          "clientHeight": 21,
+          "scrollHeight": 21,
+          "selectVisible": true,
+          "locateVisible": true,
+          "meta": "#3 事件 #14 2026/12/25 06:07:48 S · 自动 活跃原文"
+        },
+        {
+          "seq": 20,
+          "clamp": "2",
+          "overflow": "hidden",
+          "lineHeight": 20.925,
+          "clientHeight": 21,
+          "scrollHeight": 21,
+          "selectVisible": true,
+          "locateVisible": true,
+          "meta": "#4 事件 #20 2026/12/25 06:07:48 A · 自动 活跃原文"
+        },
+        {
+          "seq": 26,
+          "clamp": "2",
+          "overflow": "hidden",
+          "lineHeight": 20.925,
+          "clientHeight": 21,
+          "scrollHeight": 21,
+          "selectVisible": true,
+          "locateVisible": true,
+          "meta": "#5 事件 #26 2026/12/25 06:07:48 S · 自动 活跃原文"
+        },
+        {
+          "seq": 32,
+          "clamp": "2",
+          "overflow": "hidden",
+          "lineHeight": 20.925,
+          "clientHeight": 21,
+          "scrollHeight": 21,
+          "selectVisible": true,
+          "locateVisible": true,
+          "meta": "#6 事件 #32 2026/12/25 06:07:48 B · 自动 活跃原文"
+        },
+        {
+          "seq": 38,
+          "clamp": "2",
+          "overflow": "hidden",
+          "lineHeight": 20.925,
+          "clientHeight": 21,
+          "scrollHeight": 21,
+          "selectVisible": true,
+          "locateVisible": true,
+          "meta": "#7 事件 #38 2026/12/25 06:07:48 B · 自动 历史 · 已被取代 活跃原文"
+        },
+        {
+          "seq": 44,
+          "clamp": "2",
+          "overflow": "hidden",
+          "lineHeight": 20.925,
+          "clientHeight": 21,
+          "scrollHeight": 21,
+          "selectVisible": true,
+          "locateVisible": true,
+          "meta": "#8 事件 #44 2026/12/25 06:07:48 A · 自动 活跃原文"
+        },
+        {
+          "seq": 50,
+          "clamp": "2",
+          "overflow": "hidden",
+          "lineHeight": 20.925,
+          "clientHeight": 21,
+          "scrollHeight": 21,
+          "selectVisible": true,
+          "locateVisible": true,
+          "meta": "#9 事件 #50 2026/12/25 06:07:48 D · 自动 活跃原文"
+        },
+        {
+          "seq": 56,
+          "clamp": "2",
+          "overflow": "hidden",
+          "lineHeight": 20.925,
+          "clientHeight": 21,
+          "scrollHeight": 21,
+          "selectVisible": true,
+          "locateVisible": true,
+          "meta": "#10 事件 #56 2026/12/25 06:07:48 A · 自动 活跃原文 已脱敏显示"
+        },
+        {
+          "seq": 62,
+          "clamp": "2",
+          "overflow": "hidden",
+          "lineHeight": 20.925,
+          "clientHeight": 21,
+          "scrollHeight": 21,
+          "selectVisible": true,
+          "locateVisible": true,
+          "meta": "#11 事件 #62 2026/12/25 06:07:48 S · 自动 活跃原文"
+        },
+        {
+          "seq": 68,
+          "clamp": "2",
+          "overflow": "hidden",
+          "lineHeight": 20.925,
+          "clientHeight": 21,
+          "scrollHeight": 21,
+          "selectVisible": true,
+          "locateVisible": true,
+          "meta": "#12 事件 #68 2026/12/25 06:07:48 B · 自动 活跃原文"
+        },
+        {
+          "seq": 74,
+          "clamp": "2",
+          "overflow": "hidden",
+          "lineHeight": 20.925,
+          "clientHeight": 21,
+          "scrollHeight": 21,
+          "selectVisible": true,
+          "locateVisible": true,
+          "meta": "#13 事件 #74 2026/12/25 06:07:48 A · 自动 活跃原文"
+        }
+      ]
+    },
+    "autoCounts": "S 4 A 4 B 3 C 1 D 1",
+    "userInputsOnly": 13,
+    "supersededOldDecision": {
+      "seq": 38,
+      "historical": true,
+      "supersededBy": "9090"
+    },
+    "manualOverride": {
+      "auto": "D",
+      "effective": "S",
+      "source": "manual",
+      "updatedAt": "2026-12-24T22:16:33.716Z",
+      "noteSaved": true
+    },
+    "locate": {
+      "highlighted": true,
+      "key": "13:input-message9a195c21-ffe9-48bf-98cb-ab5058595b51",
+      "overlay": "输入定位：已定位到该输入并短暂高亮。 事件 #68 · 9a195c21… 返回重要等级榜",
+      "inViewport": true
+    },
+    "returnPreservesBoardState": true,
+    "compaction": {
+      "status": "committed",
+      "code": "OK",
+      "message": "优先级重建已替换旧范围并进入模型上下文。",
+      "trigger": "manual",
+      "snapshotId": "snap-1798150597107-454e3b6d",
+      "compactionId": "defb85d4-f1c0-48da-a76e-d254495a4296",
+      "stats": {
+        "S": 5,
+        "A": 4,
+        "B": 2,
+        "Bwritten": 0,
+        "Bhistory": 1,
+        "C": 1,
+        "D": 0,
+        "omittedOptional": 4
+      },
+      "estimatedCardTokens": 621,
+      "shadowedTokenCount": 720,
+      "at": "2026-12-24T22:16:37.123Z"
+    },
+    "snapshotAfterCompact": {
+      "id": "snap-1798150597107-454e3b6d",
+      "sequence": 1,
+      "sizeBytes": 19840,
+      "sha256": "cf77238cd2488007defd87a143a201b9cd285d8ffad1726e7dd090c1c7706d9b",
+      "redacted": true,
+      "rollbackAvailable": false,
+      "outcome": "committed"
+    },
+    "locatorOverlayAfterReturn": 0,
+    "snapshotReadOnlyViewer": {
+      "containsRedactedMarker": true,
+      "noRawSecret": true
+    },
+    "actualProviderRequest": {
+      "url": "/v1/messages",
+      "messageCount": 4,
+      "roles": [
+        "user",
+        "assistant",
+        "user",
+        "system"
+      ],
+      "model": "deepseek-flash",
+      "stream": true,
+      "checkpointIndex": 0,
+      "containsVerbatimS": true,
+      "containsManualNote": true,
+      "containsRecentTail": true,
+      "rawSecretAbsent": true,
+      "capturedFile": ".verify/captured-llm-request.pretty.json"
+    },
+    "actualRoundTrip": {
+      "replyRendered": true
+    },
+    "rollbackWarningModal": "确认原地回退 恢复到时点 快照 #1 · 2026/12/25 06:16:48（事件 seq 35） 快照校验 42372a2e855f…cdbe5b43 同一会话 session-00000000-0000-4000-8000-000000000002 以下记录不再进入模型上下文，但原始记录仍保留可见： 用户输入 1 助手回复 1 工具调用 0 工具结果 0 其他记录 19 回退只把同一会话当前有效上下文换成所选快照的恢复卡。此后的输入/回复/工具记录不再进入模型上下文，但原始记录仍保留可见；写文件、命令、消息、Git 提交、发布等外部副作用不会撤销；不会自动重跑任务或重发被移出的输入。 确认后会先冻结当前状态为独立安全副本；随后在同一会话追加一个恢复型替换。恢复卡以角色标注转录快照内容，不声称复活原先多条原生角色消息。失败保持原状态。 取消 确认回退（先冻结安全副本）",
+    "rollback": {
+      "sessionId": "session-00000000-0000-4000-8000-000000000002",
+      "sameSession": true,
+      "snapshotId": "snap-1798150608191-04482360",
+      "safetySnapshotId": "snap-1798150611531-ab2aef46",
+      "postInputStatus": "rolled-back",
+      "rawSessionFile": "E:\\Work\\dsh-context-compression-options\\.verify\\home\\sessions\\--C-Users-Administrator-Documents-deepseek-harness-default-workspace--\\session-00000000-0000-4000-8000-000000000002\\session.v4.jsonl.zstd",
+      "engine": {
+        "status": "rolled-back",
+        "code": "OK",
+        "message": "已原地恢复到快照 snap-1798150608191-04482360；安全副本 snap-1798150611531-ab2aef46 可再次恢复。",
+        "snapshotId": "snap-1798150608191-04482360",
+        "safetySnapshotId": "snap-1798150611531-ab2aef46",
+        "compactionId": "5aef0558-bed2-4159-879f-3cb98d9229c9",
+        "at": "2026-12-24T22:16:51.549Z"
+      }
+    }
+  },
+  "screenshots": [
+    "screenshots/01-priority-board.png",
+    "screenshots/02-row-expanded.png",
+    "screenshots/03-manual-override.png",
+    "screenshots/04-locate-highlight.png",
+    "screenshots/05-after-compaction-board.png",
+    "screenshots/06-archive-redacted-readonly.png",
+    "screenshots/07-snapshot-readonly-viewer.png",
+    "screenshots/08-next-model-request-roundtrip.png",
+    "screenshots/09-rollback-archive.png",
+    "screenshots/10-rollback-confirmation.png",
+    "screenshots/11-after-rollback.png"
+  ],
+  "uiLogs": [],
+  "finishedAt": "2026-12-24T22:16:52.809Z"
+}

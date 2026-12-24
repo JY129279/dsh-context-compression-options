@@ -1,0 +1,18 @@
+{
+  "checks": {
+    "requestUrl": "/v1/messages",
+    "messageCount": 2,
+    "roles": [
+      "user",
+      "system"
+    ],
+    "containsRestoreCard": true,
+    "containsOriginalSnapshotContent": true,
+    "containsRemovedPostInput": false,
+    "containsPostRollbackUser": true,
+    "firstRole": "user",
+    "firstChars": 10857
+  },
+  "at": "2026-12-24T22:17:22.202Z",
+  "capture": ".verify/captured-llm-request-after-rollback.pretty.json"
+}

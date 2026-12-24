@@ -1,0 +1,63 @@
+{
+  "note": "Sanitized summary of real HTTP request bodies captured by a localhost-only Anthropic-Messages-compatible stub in the isolated acceptance instance. Raw captures remain in .verify and are not packaged. No real model/API key was used.",
+  "beforeRollback": {
+    "capturedAt": "2026-12-24T22:16:41.312Z",
+    "method": "POST",
+    "url": "/v1/messages",
+    "model": "deepseek-flash",
+    "stream": true,
+    "max_tokens": 256000,
+    "roles": [
+      "user",
+      "assistant",
+      "user",
+      "system"
+    ],
+    "textChars": [
+      2449,
+      15,
+      6069,
+      6786
+    ],
+    "joinedSha256": "fd43c19210bf95501728035d66a33f8453953d112684991eb930858e8dcf65ff",
+    "joinedContains": {
+      "priorityRebuildCard": true,
+      "restoreCard": false,
+      "sVerbatim": true,
+      "manualNote": true,
+      "manualPromotedOriginal": true,
+      "recentNativeAssistantTail": true,
+      "fakeSecretShape": false,
+      "postRollbackUser": false,
+      "removedPostSnapshotInput": false
+    }
+  },
+  "afterRollback": {
+    "capturedAt": "2026-12-24T22:17:22.032Z",
+    "method": "POST",
+    "url": "/v1/messages",
+    "model": "deepseek-flash",
+    "stream": true,
+    "max_tokens": 256000,
+    "roles": [
+      "user",
+      "system"
+    ],
+    "textChars": [
+      10857,
+      6786
+    ],
+    "joinedSha256": "47dbba7c8ef3bd88cf0fb379643aad54dea1f172557d7c95195e0a338f5be590",
+    "joinedContains": {
+      "priorityRebuildCard": false,
+      "restoreCard": true,
+      "sVerbatim": false,
+      "manualNote": false,
+      "manualPromotedOriginal": false,
+      "recentNativeAssistantTail": false,
+      "fakeSecretShape": false,
+      "postRollbackUser": true,
+      "removedPostSnapshotInput": false
+    }
+  }
+}

@@ -1,0 +1,19 @@
+# 上下文压缩选项：接管原生 compaction-basic 行。
+# 不改用户 profile；禁用本 bundle 后，DSH 自带压缩后端重新生效。
+- id: compaction-basic
+  disabled: true
+# DSH web-app disables the root command because its native backend lives in each preset.
+# After moving presets back to this single root backend, enable /compact at the same root.
+- id: command-compact
+  disabled: false
+- insert:
+    - id: context-compression-options
+      name: dsh-context-compression-options
+      config:
+        snapshotDirectory: ''
+        defaultRetentionDays: 7
+        reminderLeadHours: 24
+        autoCompaction: true
+        autoThresholdTokens: 120000
+        rebuildBudgetTokens: 12000
+        recentTailTokens: 6000
