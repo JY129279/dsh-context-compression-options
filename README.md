@@ -205,3 +205,9 @@ npm test
 ## 许可证与发布
 
 MIT，见 [LICENSE](LICENSE)。产品定义见 [PRODUCT.md](PRODUCT.md)，版本记录见 [CHANGELOG.md](CHANGELOG.md)，可行性/证据边界见 [docs/FEASIBILITY.md](docs/FEASIBILITY.md)。
+
+### 1.0.1 发布与 dshmarket 提交状态
+
+- 最终发行：tag `v1.0.1`，Release commit `99cf53d1f73a4fb6c9d7f2407378921313153669`；版本化 tgz 与稳定别名 tgz 均为 80040 bytes、SHA-256 `94fce982d39069a312c532940d74c18af6c9e1057855212fb431dfa8c0744780`。公开下载与包内容已核验。
+- dshmarket PR：[awesome-dsh-plugin#26360](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/26360)，仅新增 `data/plugins/JY129279__dsh-context-compression-options.yml`，head `8970d92af8712d157423293dc96770ec028a9f2d`。
+- CI：`PR check` 全部成功（含 awesome-lint、README、单测等）；`Submission gate` 仅因新仓库年龄不足 1 天失败（原始提示：`repository is 0.0 days old (needs 1)`）。**PR 仍为 open、未合并、未索引，不能称作已上架。** 分支/PR 保留；上游提示闸门会自动重跑，最早满足年龄门槛为 `2026-12-26 06:26:02 Asia/Shanghai`（`2026-12-25T22:26:02Z`）。原始状态摘要见 [docs/evidence/dshmarket-submission-status.json](docs/evidence/dshmarket-submission-status.json)。未伪造日期，未占用无关旧仓库。

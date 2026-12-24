@@ -1,0 +1,42 @@
+{
+  "observedAt": "2026-12-24T22:37:35.919Z",
+  "repository": "https://github.com/JY129279/dsh-context-compression-options",
+  "repositoryCreatedAt": "2026-12-24T22:26:02Z",
+  "pullRequest": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/26360",
+  "pullRequestNumber": 26360,
+  "state": "open",
+  "merged": false,
+  "indexed": false,
+  "branch": "add-dsh-context-compression-options",
+  "headCommit": "8970d92af8712d157423293dc96770ec028a9f2d",
+  "submission": {
+    "addedFiles": [
+      "data/plugins/JY129279__dsh-context-compression-options.yml"
+    ],
+    "branchFilesChangedVsBase": 1
+  },
+  "pullRequestCheck": {
+    "name": "PR check",
+    "workflow": ".github/workflows/pr-check.yml",
+    "runId": 51678942964,
+    "url": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/actions/runs/51678942964",
+    "status": "completed",
+    "conclusion": "success",
+    "note": "Formatting, awesome-lint, README consistency, package tests all passed."
+  },
+  "submissionGate": {
+    "name": "Submission gate",
+    "workflow": ".github/workflows/pr-gate.yml",
+    "runId": 51679344414,
+    "runNumber": 44776,
+    "url": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/actions/runs/51679344414",
+    "jobId": 159750670517,
+    "status": "completed",
+    "conclusion": "failure",
+    "rawMessage": "https://github.com/JY129279/dsh-context-compression-options — repository is 0.0 days old (needs 1) — nothing to do: this check re-runs by itself and should clear in about 24h. No need to resubmit, push, or close and reopen; the age bar is the only thing failing here."
+  },
+  "reason": "Only repository age: 0.0 days old; minimum is 1 day. No code/description/other failure is reported by the gate.",
+  "earliestEligibleAtUtc": "2026-12-25T22:26:02Z",
+  "earliestEligibleAtAsiaShanghai": "2026-12-26T06:26:02+08:00",
+  "nextStep": "Do not fake dates or reuse unrelated old repository. Keep branch/PR open. The upstream gate comments that it re-runs by itself; after the time above recheck PR 26360 and the Re-check gated submissions workflow (https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/actions/workflows/regate.yml) or ask maintainers to rerun. Only after merged/indexed may status be called listed."
+}
