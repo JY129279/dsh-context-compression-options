@@ -2,6 +2,14 @@
 
 本项目遵循语义化版本；发布日期按 Asia/Shanghai。
 
+## [1.0.1] — 2026-12-25
+
+### 变更
+
+- 按 dshmarket 贡献规范将官方 `@deepseek-ai/cordis`、`@deepseek-ai/dsh-compaction`、`@deepseek-ai/dsh-llm` 与 `@deepseek-ai/dsh-session` 声明为 `peerDependencies`，开发/测试包同时留在 `devDependencies`；不再在 `dependencies` 中重复携带官方运行包。
+- 仓库新增 `screenshots.json`，向市场详情页声明 7 张真实隔离运行截图。
+- 行为、数据格式与已验证能力与 1.0.0 相同；最终发行资产与清单以 1.0.1 为准。
+
 ## [1.0.0] — 2026-12-25
 
 首个公开发行。

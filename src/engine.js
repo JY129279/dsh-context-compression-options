@@ -72,7 +72,7 @@ export default class PriorityCompactionEngine extends CompactionEngine {
     }
   }
 
-  get version() { return '1.0.0' }
+  get version() { return '1.0.1' }
   get snapshotDirectory() { return this.store.getSettings().snapshotDirectory }
 
   _log(level, message) {

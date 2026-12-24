@@ -82,7 +82,7 @@ export class ContextStore {
       rootDirectory: this.root,
       indexFile: this.indexFile,
       defaultDirectory: this.defaultSnapshotDirectory,
-      pluginVersion: '1.0.0',
+      pluginVersion: '1.0.1',
     }
   }
 
@@ -318,7 +318,7 @@ export class ContextStore {
       schema: SNAPSHOT_SCHEMA,
       schemaVersion: 1,
       plugin: PLUGIN_ID,
-      pluginVersion: '1.0.0',
+      pluginVersion: '1.0.1',
       id,
       sessionId,
       title,

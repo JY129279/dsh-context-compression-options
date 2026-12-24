@@ -1,6 +1,6 @@
 {
   "name": "dsh-context-compression-options",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "上下文压缩选项：按上下文保留优先级榜接管 DSH 压缩重建，包含全部用户输入榜单、逐条手动定级、压缩前存档、原地回退与可迁移快照设置。",
   "license": "MIT",
   "author": "JY129279",
