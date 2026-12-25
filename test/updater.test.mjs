@@ -111,7 +111,7 @@ test('stable semantic version comparison rejects down/partial/prerelease version
   assert.equal(isNewerVersion('1.3.0', PLUGIN_VERSION), true)
   assert.equal(isNewerVersion(PLUGIN_VERSION, '1.3.0'), false)
   assert.equal(isNewerVersion('garbage', '1.1.0'), false)
-  assert.equal(PLUGIN_VERSION, '1.2.2')
+  assert.equal(PLUGIN_VERSION, '1.2.3')
 })
 
 test('checksum parser and tarball inspection validate package identity and reject unsafe archives', () => {
@@ -249,6 +249,47 @@ test('without HMR the official manager installs for next start and reports resta
     assert.equal(state.status, 'restart-required')
     assert.equal(state.targetVersion, '1.3.0')
     assert.match(state.message, /请重启 DSH 后生效/)
+  } finally { ws.cleanup() }
+})
+
+test('a later hot update clears the previous completion time and records its own takeover time', async () => {
+  const ws = workspace()
+  try {
+    const oldCompletedAt = '2020-01-01T00:00:00.000Z'
+    const takeoverAt = Date.parse('2026-12-25T11:00:03.000Z')
+    fs.mkdirSync(ws.updatesDirectory, { recursive: true })
+    fs.writeFileSync(path.join(ws.updatesDirectory, 'state.json'), JSON.stringify({
+      schema: UPDATE_SCHEMA, currentVersion: PLUGIN_VERSION, status: 'updated', completedAt: oldCompletedAt,
+      previousVersion: '1.2.1', targetVersion: PLUGIN_VERSION, processId: process.pid, available: false, error: null, recovery: null,
+    }))
+    const tgz = makePackage()
+    const f = releaseFixture(tgz)
+    const installed = installedFixture(ws)
+    let now = Date.parse('2026-12-25T11:00:00.000Z')
+    let seen
+    const hmr = {
+      runExclusive: async operation => operation(),
+      async reconcileProfile() {
+        const onDisk = JSON.parse(fs.readFileSync(path.join(installed.root, 'package.json'), 'utf8'))
+        now = takeoverAt
+        seen = new HotUpdater({ updatesDirectory: ws.updatesDirectory, currentVersion: onDisk.version, enabled: true, autoInstall: false, installedRoot: installed.root, clock: () => now }).snapshot()
+        return { warnings: [], pending: [] }
+      },
+    }
+    const updater = updaterFor(ws, f.fetchImpl, { installedRoot: installed.root, hmrProvider: () => hmr, clock: () => now })
+    assert.equal(updater.snapshot().completedAt, oldCompletedAt, 'precondition: the restored state still carries the previous completion time')
+    now += 500
+    await updater.check({ force: true })
+    assert.equal(updater.snapshot().status, 'available')
+    assert.equal(updater.snapshot().completedAt, null, 'a check for a newer release does not inherit the previous completion time')
+    now += 500
+    updater.requestInstall()
+    assert.equal(updater.snapshot().completedAt, null)
+    await updater.whenIdle()
+    assert.equal(seen.status, 'updated')
+    assert.equal(seen.targetVersion, '1.3.0')
+    assert.equal(seen.completedAt, new Date(takeoverAt).toISOString())
+    assert.equal(JSON.parse(fs.readFileSync(path.join(ws.updatesDirectory, 'state.json'), 'utf8')).completedAt, new Date(takeoverAt).toISOString())
   } finally { ws.cleanup() }
 })
 

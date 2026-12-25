@@ -402,7 +402,7 @@ export class HotUpdater {
   }
 
   async #performCheck() {
-    this.#save({ status: 'checking', message: '正在检查官方 GitHub Release…', available: false, error: null, recovery: null, lastCheckAt: this.nowIso() })
+    this.#save({ status: 'checking', message: '正在检查官方 GitHub Release…', available: false, error: null, recovery: null, completedAt: null, lastCheckAt: this.nowIso() })
     try {
       const bytes = await this.#request(this.releaseApiUrl, { maxBytes: 384 * 1024 })
       let release
@@ -431,7 +431,7 @@ export class HotUpdater {
       if (apiDigest && apiDigest !== expected) throw new UpdateError('CHECKSUM_CONFLICT', 'GitHub API 资产摘要与发布校验清单不一致；已拒绝更新。')
       const candidate = { version: latestVersion, tag: version, assetName, assetUrl: asset.browser_download_url, sha256: expected, sizeBytes: Number(asset.size) || null, releaseUrl: typeof release.html_url === 'string' ? release.html_url : null, publishedAt: typeof release.published_at === 'string' ? release.published_at : null }
       this.candidate = candidate
-      return this.#save({ status: 'available', available: true, latestVersion, targetVersion: latestVersion, previousVersion: this.currentVersion, message: `发现新版本 v${latestVersion}（当前 v${this.currentVersion}）。`, releaseUrl: candidate.releaseUrl, assetName, sha256: expected, sizeBytes: candidate.sizeBytes, error: null, recovery: null })
+      return this.#save({ status: 'available', available: true, latestVersion, targetVersion: latestVersion, previousVersion: this.currentVersion, message: `发现新版本 v${latestVersion}（当前 v${this.currentVersion}）。`, releaseUrl: candidate.releaseUrl, assetName, sha256: expected, sizeBytes: candidate.sizeBytes, error: null, recovery: null, completedAt: null })
     } catch (error) {
       const normalized = normalizeError(error)
       this.#save({ status: 'failed', available: false, message: `检查更新失败：${normalized.message}`, error: normalized })
@@ -473,7 +473,7 @@ export class HotUpdater {
     const gate = new Promise(resolve => { release = resolve })
     const promise = (async () => { await gate; return this.#performInstall(candidate) })().finally(() => { if (this.task?.promise === promise) this.task = null })
     this.task = { kind: 'install', promise }
-    this.#save({ status: 'downloading', message: `正在下载并校验 v${candidate.version}…`, error: null, recovery: null, available: true })
+    this.#save({ status: 'downloading', message: `正在下载并校验 v${candidate.version}…`, error: null, recovery: null, available: true, completedAt: null })
     // Let the HTTP response leave the old bundle before HMR may tear down its route.
     setImmediate(release)
     return this.snapshot()
@@ -523,7 +523,7 @@ export class HotUpdater {
     let installedNew = false
     let originalManifest = null
     let manifestChanged = false
-    this.#save({ status: 'installing', message: `校验通过，准备原子替换 v${previousVersion} 并热加载 v${candidate.version}…`, attemptId, processId: process.pid, targetVersion: candidate.version, available: false, error: null, recovery: { strategy: 'hmr-file-swap', backupPath: backup } })
+    this.#save({ status: 'installing', message: `校验通过，准备原子替换 v${previousVersion} 并热加载 v${candidate.version}…`, attemptId, processId: process.pid, targetVersion: candidate.version, available: false, error: null, recovery: { strategy: 'hmr-file-swap', backupPath: backup }, completedAt: null })
     try {
       if (path.basename(nodeModules) !== 'node_modules') throw new UpdateError('UPDATE_NOT_INSTALLED', '当前是源码目录运行，不能就地热替换；请在已安装副本中更新。')
       if (!fs.existsSync(path.join(root, 'package.json'))) throw new UpdateError('INSTALLED_PACKAGE_MISSING', '找不到当前安装的插件目录，未做任何改动。')
