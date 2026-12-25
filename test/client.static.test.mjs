@@ -11,7 +11,7 @@ globalThis.window = { __ModuleLoader__: { load(d) { definition = d } } }
 await import('../client.js')
 const require = createRequire(import.meta.url)
 const client = definition.factory(require)
-const { CSS, Row, GradeSummary, NoticeModal, LocatorOverlay, ArchiveView, SettingsPage, UpdateControls, createStore, revealLocatedMessage } = client._internals
+const { CSS, Row, GradeSummary, NoticeModal, LocatorOverlay, ArchiveView, SettingsPage, UpdateControls, StatusToast, createStore, revealLocatedMessage } = client._internals
 
 test('client manifest factory id matches package and registers through formal DSH slots', () => {
   assert.equal(definition.id, 'dsh-context-compression-options')
@@ -201,6 +201,20 @@ test('update controls expose check, install, busy, restart and verified-hot-upda
   assert.match(html, /更新未完成/); assert.match(html, />检查更新<\/button>/)
   assert.equal(render({ enabled: false }), '')
   assert.match(CSS, /\.cco-locator\{[^}]*position:fixed/)
+})
+
+test('status toasts render their actual message for transient updater results in every subpage', () => {
+  const render = (toast) => renderToStaticMarkup(require('react').createElement(StatusToast, { toast }))
+  assert.equal(render(null), '')
+  let html = render({ text: '已是最新版本 v1.2.1。', error: false, snap: true })
+  assert.match(html, /role="status"/); assert.match(html, /class="cco-banner ok"/)
+  assert.match(html, />已是最新版本 v1\.2\.1。<\/div>/)
+  assert.doesNotMatch(html, />true<\/div>/)
+  html = render({ text: '更新未完成：请检查网络', error: true, snap: true })
+  assert.match(html, /role="alert"/); assert.match(html, /class="cco-banner error"/)
+  assert.match(html, />更新未完成：请检查网络<\/div>/)
+  html = render({ text: '已延期 7 天', error: false })
+  assert.match(html, />已延期 7 天<\/div>/)
 })
 
 test('locate helper pauses tail-follow with reader intent, positions native scrollport, and confirms real geometry', async () => {

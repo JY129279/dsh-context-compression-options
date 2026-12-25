@@ -614,7 +614,11 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function ArchiveView({ sessionId, snapshots, archiveDays, setArchiveDays, onRefresh, onView, onRollback, onExtend, onClean, busyId, toast }) {
+    function StatusToast({ toast }) {
+      return toast ? h(Banner, { kind: toast.error ? 'error' : 'ok' }, toast.text) : null
+    }
+
+    function ArchiveView({ sessionId, snapshots, archiveDays, setArchiveDays, onRefresh, onView, onRollback, onExtend, onClean, busyId }) {
       return h(React.Fragment, null,
         h('div', { className: 'cco-toolbar' },
           h('span', { className: 'cco-hint', style: { margin: 0 } }, tr('archiveNote')),
@@ -623,7 +627,6 @@ window.__ModuleLoader__.load({
           h('input', { id: 'cco-archive-days', className: 'cco-input', type: 'number', min: 1, max: 3650, value: archiveDays, style: { width: 76 }, onChange: e => setArchiveDays(Math.max(1, Math.min(3650, Number(e.target.value) || 1))) }),
           h(Btn, { kind: 'sm', onClick: onRefresh }, tr('refresh')),
         ),
-        toast?.snap ? h(Banner, { kind: toast.error ? 'error' : 'ok' }, toast.snap) : null,
         snapshots.length === 0 ? h('div', { className: 'cco-banner' }, tr('emptyArchive')) : snapshots.map(s => h('div', { key: s.id, className: 'cco-card', 'data-cco-snapshot': s.id },
           h('div', { className: 'cco-card-head' },
             h('div', { className: 'cco-card-title' }, h('span', null, `#${s.sequence} · ${s.id}`),
@@ -792,7 +795,7 @@ window.__ModuleLoader__.load({
             ),
           ),
           error ? h(Banner, { kind: 'error' }, `读取榜单失败：${error}`) : null,
-          toast && !toast.snap ? h(Banner, { kind: toast.error ? 'error' : 'ok' }, toast.text) : null,
+          h(StatusToast, { toast }),
           updateInfo?.status === 'failed' ? h(Banner, { kind: 'error' }, updateInfo.message) : null,
           updateInfo?.status === 'available' ? h(Banner, { kind: 'ok' }, `${updateInfo.message}${tr('updateFound')}`) : null,
           updateInfo?.status === 'updated' ? h(Banner, { kind: 'ok' }, updateInfo.message) : null,
@@ -815,7 +818,7 @@ window.__ModuleLoader__.load({
             board && board.rows.length === 0 ? h('div', { className: 'cco-banner' }, tr('empty')) : null,
             board && board.rows.length > 0 ? h('div', { className: 'cco-list', role: 'list', 'aria-label': tr('ranking') }, board.rows.map((row, index) => h(Row, { key: row.id, row, index, board, ui, force, onPatch, onLocate, onToast: showToast }))) : null,
             board ? h('div', { className: 'cco-hint' }, `最近刷新 ${fmtTime(board.generatedAt)} · 整个原始会话中 ${board.rows.length} 条用户输入；当前逻辑时间线参与者 ${board.activeForRebuildCount} 条。新输入约 1.5 秒内实时追加。`) : null,
-          ) : h(ArchiveView, { sessionId, snapshots, archiveDays, setArchiveDays, onRefresh: () => { void loadSnapshots(); void loadBoard() }, onView, onRollback, onExtend, onClean, busyId, toast }),
+          ) : h(ArchiveView, { sessionId, snapshots, archiveDays, setArchiveDays, onRefresh: () => { void loadSnapshots(); void loadBoard() }, onView, onRollback, onExtend, onClean, busyId }),
         ),
         viewing ? h('div', { className: 'cco-modal-backdrop' },
           h('div', { className: 'cco-modal wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': '只读查看快照原文' },
@@ -960,7 +963,7 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots', 'locale', 'sessions'],
       apply,
-      _internals: { zh, en, CSS, View, Row, RowEditor, GradeSummary, UpdateControls, ArchiveView, NoticeModal, LocatorOverlay, SettingsPage, api, overlay, reloadNotices, createStore, revealLocatedMessage, messageVisibleInViewport },
+      _internals: { zh, en, CSS, View, Row, RowEditor, GradeSummary, UpdateControls, ArchiveView, StatusToast, NoticeModal, LocatorOverlay, SettingsPage, api, overlay, reloadNotices, createStore, revealLocatedMessage, messageVisibleInViewport },
     }
   },
 })
