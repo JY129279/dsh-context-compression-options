@@ -1,6 +1,6 @@
 # 接口文档
 
-适用版本：**上下文压缩选项 v1.2.4**（DSH `0.3.0-rc.2`）。本文先定义浏览器端与 Host 插件之间实际使用的 HTTP 接口，再列出配置、更新状态和仅供维护者使用的内部模块边界。
+适用版本：**上下文压缩选项 v1.3.0**（DSH `0.3.0-rc.2`）。本文先定义浏览器端与 Host 插件之间实际使用的 HTTP 接口，再列出配置、更新状态和仅供维护者使用的内部模块边界。
 
 更新策略、制品校验和恢复流程另见 [更新与发布文档](UPDATE.md)。
 
@@ -103,7 +103,7 @@
   "ok": true,
   "plugin": "dsh-context-compression-options",
   "title": "上下文压缩选项",
-  "version": "1.2.4",
+  "version": "1.3.0",
   "activeBackend": true,
   "startedAt": 1790000000000
 }
@@ -254,7 +254,7 @@ UI 映射：`S=5/5 原文级`、`A=4/5 结构化级`、`B=3/5 结论级`、`C=2/
     "lastRollback": null,
     "engine": {
       "name": "dsh-context-compression-options",
-  "version": "1.2.4",
+  "version": "1.3.0",
       "activeBackend": true,
       "autoCompaction": true,
       "autoThresholdTokens": 120000,
@@ -542,7 +542,7 @@ UI 映射：`S=5/5 原文级`、`A=4/5 结构化级`、`B=3/5 结论级`、`C=2/
     "rootDirectory": "C:\\Users\\demo\\.dsh\\context-compression-options",
     "indexFile": "C:\\Users\\demo\\.dsh\\context-compression-options\\index.json",
     "defaultDirectory": "C:\\Users\\demo\\.dsh\\context-compression-options\\snapshots",
-    "pluginVersion": "1.2.4"
+    "pluginVersion": "1.3.0"
   }
 }
 ```
@@ -633,17 +633,17 @@ UI 映射：`S=5/5 原文级`、`A=4/5 结构化级`、`B=3/5 结论级`、`C=2/
   "ok": true,
   "update": {
     "schema": "context-compression-options/update-state/v1",
-    "currentVersion": "1.2.4",
+    "currentVersion": "1.3.0",
     "status": "up-to-date",
-    "message": "已是最新版本 v1.2.4。",
-    "latestVersion": "1.2.4",
+    "message": "已是最新版本 v1.3.0。",
+    "latestVersion": "1.3.0",
     "available": false,
     "previousVersion": null,
     "targetVersion": null,
     "lastCheckAt": "2026-12-25T00:00:00.000Z",
     "completedAt": null,
     "updatedAt": "2026-12-25T00:00:01.000Z",
-    "releaseUrl": "https://github.com/JY129279/dsh-context-compression-options/releases/tag/v1.2.4",
+    "releaseUrl": "https://github.com/JY129279/dsh-context-compression-options/releases/tag/v1.3.0",
     "assetName": null,
     "sha256": null,
     "sizeBytes": null,

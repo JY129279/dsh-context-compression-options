@@ -11,6 +11,34 @@ window.__ModuleLoader__.load({
     const API = '/api/context-compression-options'
     const TITLE = '上下文压缩选项'
     const GRADES = ['S', 'A', 'B', 'C', 'D']
+    const LABEL_OPACITY_KEY = 'dsh-context-compression-options.label-opacity'
+    const LABEL_OPACITY_MIN = 20
+    const LABEL_OPACITY_MAX = 100
+    const LABEL_OPACITY_DEFAULT = 100
+    /** Accept only the slider's own numeric range; corrupt or out-of-range storage falls back safely. */
+    function clampLabelOpacity(value) {
+      if (value === null || value === undefined || value === '') return LABEL_OPACITY_DEFAULT
+      const number = Number(value)
+      if (!Number.isFinite(number)) return LABEL_OPACITY_DEFAULT
+      return Math.min(LABEL_OPACITY_MAX, Math.max(LABEL_OPACITY_MIN, Math.round(number)))
+    }
+    function readLabelOpacity(storage) {
+      try { return clampLabelOpacity(storage?.getItem(LABEL_OPACITY_KEY)) } catch { return LABEL_OPACITY_DEFAULT }
+    }
+    function persistLabelOpacity(storage, value) {
+      try { storage?.setItem(LABEL_OPACITY_KEY, String(clampLabelOpacity(value))) } catch {}
+    }
+    function browserLabelStorage() {
+      try { return typeof window !== 'undefined' && window.localStorage ? window.localStorage : null } catch { return null }
+    }
+    // One local preference shared by every grade card in every conversation on this machine.
+    const labelOpacity = createStore(readLabelOpacity(browserLabelStorage()))
+    function setLabelOpacity(value) {
+      const next = clampLabelOpacity(value)
+      persistLabelOpacity(browserLabelStorage(), next)
+      labelOpacity.set(next)
+      return next
+    }
     const GRADE_HELP = {
       S: '必须留下 · 原文逐字',
       A: '当前要行动 · 状态/触发/下一步',
@@ -33,6 +61,7 @@ window.__ModuleLoader__.load({
       autoUpdate: '实时追加', loading: '正在读取会话日志…', empty: '该会话还没有来自用户的输入。',
       boardNote: '一行一条可信用户输入（要求、追问、纠正、排队输入、附件消息）。助手回复、工具结果、系统提示与其他代理消息不列入。',
       auto: '自动', manual: '手动', effective: '生效', expand: '展开选项', collapse: '收起选项', locate: '定位该输入并转跳到该轮对话',
+      labelOpacity: '标签不透明度', labelOpacityHint: '拖动即可实时调整所有等级悬停标签（含文字）；数值越小越透明，设置自动保存在本机。', labelOpacityValue: '标签不透明度 {value}%', resetOpacity: '恢复默认', labelOpacityResetHint: '恢复为 100%', labelOpacityDefaultHint: '当前已是默认 100%',
       autoGrade: '自动定级', reason: '理由', subitems: '细分条目', note: '手动备注（可选）', notePlaceholder: '可补充负责人、截止时间或定级理由；留空沿用自动。',
       saveNote: '保存备注', saved: '已保存', saving: '保存中…', resetAuto: '恢复自动判定', autoFallback: '留空沿用自动判定',
       manualHint: '修改即时保存并保留时间；只影响下一次压缩重建，不追溯改写已经生成的摘要或恢复卡。', updatedAt: '最近改动', never: '尚未手动改动',
@@ -49,7 +78,7 @@ window.__ModuleLoader__.load({
       memoryOnly: '以下内容仅本地显示，快照与榜单中的密钥样式值已脱敏。', status: '最近一次压缩决策', noStatus: '尚无压缩决策；触发条件满足或手动 /compact 时才会冻结并接管。', budget: '重建预算', tail: '近期原文尾窗', sourceTokens: '被替换范围', cardTokens: '重建卡估算', mode: '模式',
       backendLabel: '根压缩服务',
     }
-    const en = { tabTitle: 'Context compression options', ranking: 'Priority board', archive: 'Pre-compression archive', refresh: 'Refresh', refreshNow: 'Refresh now', auto: 'Auto', manual: 'Manual', expand: 'Expand options', collapse: 'Collapse options', locate: 'Locate this input in the conversation', note: 'Manual note (optional)', saveNote: 'Save note', resetAuto: 'Restore automatic grading', close: 'Close', cancel: 'Cancel', rollback: 'Rollback in place', settingsTitle: 'Context compression options · Settings', checkUpdate: 'Check for updates', updateAvailable: 'Install update now', updatingNow: 'Updating…', updateDone: 'Updated — no restart needed', updateRestart: 'Restart required', updateFailed: 'Update not completed', hotUpdateTitle: 'Hot update', hotUpdateDesc: 'Checks the official GitHub Release, verifies SHA-256 and package identity, then asks DSH Plugin Manager and HMR to load the new version without restarting.' }
+    const en = { tabTitle: 'Context compression options', ranking: 'Priority board', archive: 'Pre-compression archive', refresh: 'Refresh', refreshNow: 'Refresh now', auto: 'Auto', manual: 'Manual', expand: 'Expand options', collapse: 'Collapse options', locate: 'Locate this input in the conversation', note: 'Manual note (optional)', saveNote: 'Save note', resetAuto: 'Restore automatic grading', close: 'Close', cancel: 'Cancel', rollback: 'Rollback in place', settingsTitle: 'Context compression options · Settings', checkUpdate: 'Check for updates', updateAvailable: 'Install update now', updatingNow: 'Updating…', updateDone: 'Updated — no restart needed', updateRestart: 'Restart required', updateFailed: 'Update not completed', hotUpdateTitle: 'Hot update', hotUpdateDesc: 'Checks the official GitHub Release, verifies SHA-256 and package identity, then asks DSH Plugin Manager and HMR to load the new version without restarting.', labelOpacity: 'Label opacity', labelOpacityValue: 'Label opacity {value}%', resetOpacity: 'Reset', labelOpacityResetHint: 'Restore to 100%', labelOpacityDefaultHint: 'Already at the default 100%', labelOpacityHint: 'Drag to adjust every grade hover label live, including its text. Lower is more transparent; the preference is saved locally.' }
     const tr = (key) => (zh[key] ?? en[key] ?? key)
 
     function createStore(value) {
@@ -172,7 +201,16 @@ window.__ModuleLoader__.load({
 .cco-grade-trigger:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
 .cco-grade-pop{display:none;position:absolute;z-index:9400;top:100%;left:0;width:min(540px,calc(100vw - 48px));padding-top:8px;box-sizing:border-box;text-align:left;white-space:normal;cursor:auto}
 .cco-grade-wrap.open .cco-grade-pop{display:block}
-.cco-grade-card{--cco-ret-accent:var(--dsw-alias-label-secondary);max-height:min(520px,calc(100vh - 170px));overflow:auto;overscroll-behavior:contain;background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l2);border-radius:12px;padding:14px 15px;box-shadow:0 14px 42px color-mix(in srgb,var(--dsw-alias-label-primary) 17%,transparent);font-size:13px;line-height:1.55;font-weight:400}
+.cco-grade-card{--cco-ret-accent:var(--dsw-alias-label-secondary);max-height:min(520px,calc(100vh - 170px));overflow:auto;overscroll-behavior:contain;background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l2);border-radius:12px;padding:14px 15px;box-shadow:0 14px 42px color-mix(in srgb,var(--dsw-alias-label-primary) 17%,transparent);font-size:13px;line-height:1.55;font-weight:400;opacity:var(--cco-label-opacity,1);transition:opacity .08s linear}
+.cco-label-style{display:flex;align-items:center;gap:5px 8px;flex-wrap:wrap;margin:-2px 0 10px;padding:0 0 8px;border-bottom:1px dashed var(--dsw-alias-border-l1);font-size:11.5px;line-height:1.5;color:var(--dsw-alias-label-secondary)}
+.cco-label-style-name{font-weight:600;white-space:nowrap}
+.cco-label-style input[type=range]{appearance:auto;flex:1 1 120px;min-width:100px;height:18px;margin:0;accent-color:var(--dsw-alias-brand-primary);cursor:pointer}
+.cco-label-style input[type=range]:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px;border-radius:4px}
+.cco-label-style-value{min-width:3.1em;text-align:right;font-weight:650;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}
+.cco-label-style-reset{appearance:none;border:0;background:transparent;color:var(--dsw-alias-brand-primary);font:inherit;font-size:11.5px;line-height:1.5;padding:1px 4px;border-radius:5px;cursor:pointer;white-space:nowrap}
+.cco-label-style-reset:hover:not(:disabled){background:var(--dsw-alias-bg-layer-2);text-decoration:underline}
+.cco-label-style-reset:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
+.cco-label-style-reset:disabled{color:var(--dsw-alias-label-caption);cursor:default}
 .cco-grade-card.gS{--cco-ret-accent:var(--dsw-alias-state-error-primary)}
 .cco-grade-card.gA{--cco-ret-accent:var(--dsw-alias-brand-primary)}
 .cco-grade-card.gB{--cco-ret-accent:var(--dsw-alias-state-success-primary)}
@@ -283,6 +321,7 @@ window.__ModuleLoader__.load({
      * retention level and the concrete text that the next priority rebuild is projected to keep.
      */
     function GradeSummary({ grade, count, retention, rows = [] }) {
+      const opacity = useSync(labelOpacity)
       const [open, setOpen] = useState(false)
       const [offset, setOffset] = useState(null)
       const timer = useRef(null)
@@ -390,7 +429,21 @@ window.__ModuleLoader__.load({
           onClick: show,
         }, `${grade} ${count}`),
         h('span', { className: 'cco-grade-pop', style: offset === null ? undefined : { left: `${offset}px` } },
-          h('div', { className: `cco-grade-card g${grade}`, id: `cco-grade-pop-${grade}`, role: 'region', tabIndex: 0, 'aria-label': `${grade} 级保留内容预览` },
+          h('div', { className: `cco-grade-card g${grade}`, id: `cco-grade-pop-${grade}`, role: 'region', tabIndex: 0, 'aria-label': `${grade} 级保留内容预览`, style: { '--cco-label-opacity': String(opacity / LABEL_OPACITY_MAX) } },
+            h('div', { className: 'cco-label-style', role: 'group', 'aria-label': tr('labelOpacity') },
+              h('label', { className: 'cco-label-style-name', htmlFor: `cco-label-opacity-${grade}`, title: tr('labelOpacityHint') }, tr('labelOpacity')),
+              h('input', {
+                id: `cco-label-opacity-${grade}`, type: 'range', min: LABEL_OPACITY_MIN, max: LABEL_OPACITY_MAX, step: 1,
+                value: opacity, 'aria-label': tr('labelOpacityValue').replace('{value}', String(opacity)), 'aria-valuetext': `${opacity}%`,
+                title: tr('labelOpacityHint'), onChange: event => { setLabelOpacity(event.target.value) },
+              }),
+              h('span', { className: 'cco-label-style-value', 'aria-hidden': 'true' }, `${opacity}%`),
+              h('button', {
+                type: 'button', className: 'cco-label-style-reset', disabled: opacity === LABEL_OPACITY_DEFAULT,
+                title: opacity === LABEL_OPACITY_DEFAULT ? tr('labelOpacityDefaultHint') : tr('labelOpacityResetHint'),
+                onClick: () => { setLabelOpacity(LABEL_OPACITY_DEFAULT) },
+              }, tr('resetOpacity')),
+            ),
             h('div', { className: 'cco-ret-head' },
               h('span', { className: 'cco-ret-title' }, `${grade} 级 · ${info.summary}`),
               h('span', { className: 'cco-ret-total' }, `榜单 ${count} 条`),
@@ -964,7 +1017,7 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots', 'locale', 'sessions'],
       apply,
-      _internals: { zh, en, CSS, View, Row, RowEditor, GradeSummary, UpdateControls, ArchiveView, StatusToast, NoticeModal, LocatorOverlay, SettingsPage, api, overlay, reloadNotices, createStore, revealLocatedMessage, messageVisibleInViewport },
+      _internals: { zh, en, CSS, View, Row, RowEditor, GradeSummary, UpdateControls, ArchiveView, StatusToast, NoticeModal, LocatorOverlay, SettingsPage, api, overlay, reloadNotices, createStore, revealLocatedMessage, messageVisibleInViewport, labelOpacity, setLabelOpacity, clampLabelOpacity, readLabelOpacity, persistLabelOpacity, LABEL_OPACITY_KEY, LABEL_OPACITY_MIN, LABEL_OPACITY_MAX, LABEL_OPACITY_DEFAULT },
     }
   },
 })

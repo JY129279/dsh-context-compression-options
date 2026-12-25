@@ -12,6 +12,10 @@ import {
 import { PLUGIN_VERSION, sha256 } from '../src/util.js'
 
 const NAME = 'dsh-context-compression-options'
+// Updater fixtures must always be newer than the checked-in release, otherwise a version bump silently turns update tests into "already current" checks.
+const [CURRENT_MAJOR, CURRENT_MINOR] = PLUGIN_VERSION.split('.').map(Number)
+const NEXT_VERSION = `${CURRENT_MAJOR}.${CURRENT_MINOR + 1}.0`
+const AFTER_NEXT_VERSION = `${CURRENT_MAJOR}.${CURRENT_MINOR + 2}.0`
 
 function octal(value, width) { return `${value.toString(8).padStart(width - 1, '0')}\0` }
 function tarHeader(name, size, type = '0') {
@@ -32,7 +36,7 @@ function tarHeader(name, size, type = '0') {
   return header
 }
 
-function makePackage({ version = '1.3.0', name = NAME, files = {}, manifestPatch = {}, extraEntries = [] } = {}) {
+function makePackage({ version = NEXT_VERSION, name = NAME, files = {}, manifestPatch = {}, extraEntries = [] } = {}) {
   const manifest = { name, version, type: 'module', dsh: { bundle: { patch: ['./cordis.patch.yml'] }, client: { platform: 'web' } }, ...manifestPatch }
   const entries = [
     ['package/package.json', Buffer.from(JSON.stringify(manifest))],
@@ -57,7 +61,7 @@ function workspace() {
   return { root, updatesDirectory: path.join(root, 'updates'), cleanup: () => fs.rmSync(root, { recursive: true, force: true }) }
 }
 
-function releaseFixture(tgz, version = '1.3.0', { digestOverride = null, urlOverride = null } = {}) {
+function releaseFixture(tgz, version = NEXT_VERSION, { digestOverride = null, urlOverride = null } = {}) {
   const assetName = `${NAME}-${version}.tgz`
   const hash = sha256(tgz)
   const assetUrl = `https://github.com/JY129279/dsh-context-compression-options/releases/download/v${version}/${assetName}`
@@ -108,10 +112,10 @@ test('stable semantic version comparison rejects down/partial/prerelease version
   assert.equal(compareVersions('1.2.0', '1.1.9'), 1)
   assert.equal(compareVersions('1.2.0', '1.2.0'), 0)
   assert.equal(compareVersions('1.2.0', '1.10.0'), -1)
-  assert.equal(isNewerVersion('1.3.0', PLUGIN_VERSION), true)
-  assert.equal(isNewerVersion(PLUGIN_VERSION, '1.3.0'), false)
+  assert.equal(isNewerVersion(NEXT_VERSION, PLUGIN_VERSION), true)
+  assert.equal(isNewerVersion(PLUGIN_VERSION, NEXT_VERSION), false)
   assert.equal(isNewerVersion('garbage', '1.1.0'), false)
-  assert.equal(PLUGIN_VERSION, '1.2.4')
+  assert.equal(PLUGIN_VERSION, '1.3.0')
 })
 
 test('checksum parser and tarball inspection validate package identity and reject unsafe archives', () => {
@@ -156,7 +160,7 @@ test('newer stable release is checked against both checksum sources; auto thrott
     const state = await updater.check({ force: true })
     assert.equal(state.status, 'available')
     assert.equal(state.available, true)
-  assert.equal(state.latestVersion, '1.3.0')
+    assert.equal(state.latestVersion, NEXT_VERSION)
     assert.equal(state.sha256, f.hash)
     assert.equal(updater.hasPendingUpdate, true)
     assert.equal(f.calls.length, 2)
@@ -167,7 +171,7 @@ test('newer stable release is checked against both checksum sources; auto thrott
     now += 7 * 3_600_000
     await updater.check({ auto: true })
     assert.equal(f.calls.length, 4)
-    const fresh = new HotUpdater({ updatesDirectory: ws.updatesDirectory, currentVersion: '1.4.0', enabled: true, autoInstall: false, fetchImpl: f.fetchImpl })
+    const fresh = new HotUpdater({ updatesDirectory: ws.updatesDirectory, currentVersion: AFTER_NEXT_VERSION, enabled: true, autoInstall: false, fetchImpl: f.fetchImpl })
     const newerCurrent = await fresh.check({ force: true })
     assert.equal(newerCurrent.status, 'up-to-date')
     assert.equal(fresh.hasPendingUpdate, false)
@@ -177,7 +181,7 @@ test('newer stable release is checked against both checksum sources; auto thrott
 test('release metadata from another host is refused before any download', async () => {
   const ws = workspace()
   try {
-    const f = releaseFixture(makePackage(), '1.3.0', { urlOverride: 'https://evil.example/plugin.tgz' })
+    const f = releaseFixture(makePackage(), NEXT_VERSION, { urlOverride: 'https://evil.example/plugin.tgz' })
     const updater = updaterFor(ws, f.fetchImpl)
     const state = await updater.check({ force: true })
     assert.equal(state.status, 'failed')
@@ -200,7 +204,7 @@ test('HMR hot swap: verified files replace installed copy atomically, profile re
         // DSH HMR starts the fresh module from the installed path while the old closure is still running.
         calls.push('reconcile')
         const onDisk = JSON.parse(fs.readFileSync(path.join(installed.root, 'package.json'), 'utf8'))
-        assert.equal(onDisk.version, '1.3.0')
+        assert.equal(onDisk.version, NEXT_VERSION)
         assert.equal(fs.readFileSync(path.join(installed.root, 'index.js'), 'utf8'), 'export default class Test {}\n')
         newGeneration = new HotUpdater({ updatesDirectory: ws.updatesDirectory, currentVersion: onDisk.version, enabled: true, autoInstall: false, installedRoot: installed.root })
         return { warnings: [], pending: [] }
@@ -212,17 +216,17 @@ test('HMR hot swap: verified files replace installed copy atomically, profile re
     assert.equal(updater.snapshot().status, 'downloading')
     await updater.whenIdle()
     assert.deepEqual(calls, ['reconcile'])
-    assert.equal(sha256(fs.readFileSync(path.join(ws.updatesDirectory, `${NAME}-1.3.0.tgz`))), f.hash)
+    assert.equal(sha256(fs.readFileSync(path.join(ws.updatesDirectory, `${NAME}-${NEXT_VERSION}.tgz`))), f.hash)
     const after = newGeneration.snapshot()
     assert.equal(after.status, 'updated')
     assert.equal(after.previousVersion, PLUGIN_VERSION)
-    assert.equal(after.currentVersion, '1.3.0')
+    assert.equal(after.currentVersion, NEXT_VERSION)
     assert.equal(after.available, false)
     assert.equal(after.error, null)
-    assert.match(after.message, /已热更新至 v1\.3\.0/)
+    assert.ok(after.message.includes(`已热更新至 v${NEXT_VERSION}`))
     const profileManifest = JSON.parse(fs.readFileSync(installed.manifestPath, 'utf8'))
     assert.equal(profileManifest.name, 'fixture-profile')
-    assert.equal(profileManifest.dependencies[NAME], `https://github.com/JY129279/dsh-context-compression-options/releases/download/v1.3.0/${NAME}-1.3.0.tgz`)
+    assert.equal(profileManifest.dependencies[NAME], `https://github.com/JY129279/dsh-context-compression-options/releases/download/v${NEXT_VERSION}/${NAME}-${NEXT_VERSION}.tgz`)
     const siblings = fs.readdirSync(path.join(installed.profile, 'node_modules'))
     assert.deepEqual(siblings, [NAME], 'stage and backup siblings are cleaned after confirmed takeover')
     assert.equal(after.recovery.cleaned, true)
@@ -244,10 +248,10 @@ test('without HMR the official manager installs for next start and reports resta
     updater.requestInstall(); await updater.whenIdle()
     assert.equal(calls.length, 1)
     assert.equal(calls[0][0], 'install')
-    assert.equal(calls[0][2].expected.version, '1.3.0')
+    assert.equal(calls[0][2].expected.version, NEXT_VERSION)
     const state = updater.snapshot()
     assert.equal(state.status, 'restart-required')
-    assert.equal(state.targetVersion, '1.3.0')
+    assert.equal(state.targetVersion, NEXT_VERSION)
     assert.match(state.message, /请重启 DSH 后生效/)
   } finally { ws.cleanup() }
 })
@@ -287,7 +291,7 @@ test('a later hot update clears the previous completion time and records its own
     assert.equal(updater.snapshot().completedAt, null)
     await updater.whenIdle()
     assert.equal(seen.status, 'updated')
-    assert.equal(seen.targetVersion, '1.3.0')
+    assert.equal(seen.targetVersion, NEXT_VERSION)
     assert.equal(seen.completedAt, new Date(takeoverAt).toISOString())
     assert.equal(JSON.parse(fs.readFileSync(path.join(ws.updatesDirectory, 'state.json'), 'utf8')).completedAt, new Date(takeoverAt).toISOString())
   } finally { ws.cleanup() }
@@ -338,7 +342,7 @@ test('tampered tarball or contradictory GitHub digest stops before Plugin Manage
     const ws = workspace()
     try {
       const tgz = makePackage()
-    const f = releaseFixture(tgz, '1.3.0', kind === 'digest-conflict' ? { digestOverride: `sha256:${'0'.repeat(64)}` } : {})
+    const f = releaseFixture(tgz, NEXT_VERSION, kind === 'digest-conflict' ? { digestOverride: `sha256:${'0'.repeat(64)}` } : {})
       if (kind === 'tampered-bytes') {
         const original = f.fetchImpl
         const tampered = Buffer.from(tgz); tampered[tampered.length - 1] ^= 1
@@ -356,7 +360,7 @@ test('tampered tarball or contradictory GitHub digest stops before Plugin Manage
         assert.equal(updater.snapshot().error.code, 'CHECKSUM_MISMATCH')
       }
       assert.equal(touched, false)
-    assert.equal(fs.existsSync(path.join(ws.updatesDirectory, `${NAME}-1.3.0.tgz`)), false)
+    assert.equal(fs.existsSync(path.join(ws.updatesDirectory, `${NAME}-${NEXT_VERSION}.tgz`)), false)
     } finally { ws.cleanup() }
   }
 })
@@ -365,7 +369,7 @@ test('package version mismatch is rejected even when its transport checksum is v
   const ws = workspace()
   try {
     const wrong = makePackage({ version: '9.9.9' })
-    const f = releaseFixture(wrong, '1.3.0')
+    const f = releaseFixture(wrong, NEXT_VERSION)
     let touched = false
     const manager = { async removeBundle() { touched = true; return {} }, async installBundle() { touched = true; return {} } }
     const updater = updaterFor(ws, f.fetchImpl, { managerProvider: () => manager, hmrProvider: () => ({}) })
@@ -387,7 +391,7 @@ test('failed HMR activation restores exact previous installed files and manifest
       async reconcileProfile() {
         calls.push('reconcile')
         if (calls.length === 1) {
-    assert.equal(JSON.parse(fs.readFileSync(path.join(installed.root, 'package.json'), 'utf8')).version, '1.3.0')
+    assert.equal(JSON.parse(fs.readFileSync(path.join(installed.root, 'package.json'), 'utf8')).version, NEXT_VERSION)
           throw new Error('simulated activation failure')
         }
         // Second reconcile is the rollback: the original installed tree is back in place.
@@ -442,8 +446,8 @@ test('a restart after an update is not mislabeled as a just-completed hot update
     const saved = JSON.parse(fs.readFileSync(path.join(ws.updatesDirectory, 'state.json'), 'utf8'))
     saved.processId = -1 // a new process reads the same durable state
     fs.writeFileSync(path.join(ws.updatesDirectory, 'state.json'), JSON.stringify(saved))
-    const afterRestart = new HotUpdater({ updatesDirectory: ws.updatesDirectory, currentVersion: '1.3.0', enabled: true, autoInstall: false })
+    const afterRestart = new HotUpdater({ updatesDirectory: ws.updatesDirectory, currentVersion: NEXT_VERSION, enabled: true, autoInstall: false })
     assert.equal(afterRestart.snapshot().status, 'idle')
-    assert.match(afterRestart.snapshot().message, /当前运行 v1\.3\.0/)
+    assert.ok(afterRestart.snapshot().message.includes(`当前运行 v${NEXT_VERSION}`))
   } finally { ws.cleanup() }
 })

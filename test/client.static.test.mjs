@@ -11,7 +11,7 @@ globalThis.window = { __ModuleLoader__: { load(d) { definition = d } } }
 await import('../client.js')
 const require = createRequire(import.meta.url)
 const client = definition.factory(require)
-const { CSS, Row, GradeSummary, NoticeModal, LocatorOverlay, ArchiveView, SettingsPage, UpdateControls, StatusToast, createStore, revealLocatedMessage } = client._internals
+const { CSS, Row, GradeSummary, NoticeModal, LocatorOverlay, ArchiveView, SettingsPage, UpdateControls, StatusToast, createStore, revealLocatedMessage, labelOpacity, setLabelOpacity, clampLabelOpacity, readLabelOpacity, persistLabelOpacity, LABEL_OPACITY_KEY } = client._internals
 
 test('client manifest factory id matches package and registers through formal DSH slots', () => {
   assert.equal(definition.id, 'dsh-context-compression-options')
@@ -56,6 +56,66 @@ test('grade summary CSS exposes hover/focus retention cards with scrollable cont
   assert.match(CSS, /\.cco-grade-card\{[^}]*max-height:min\(520px,calc\(100vh - 170px\)\);[^}]*overflow:auto;/)
   assert.match(CSS, /\.cco-ret-meter i\.on\{background:var\(--cco-ret-accent\);border-color:var\(--cco-ret-accent\)\}/)
   assert.match(CSS, /\.cco-ret-item\.omitted,\.cco-ret-item\.excluded\{[^}]*border-style:dashed/)
+})
+
+test('hover label opacity is adjustable in place, bounded, and persisted locally with safe fallbacks', () => {
+  assert.match(CSS, /\.cco-grade-card\{[^}]*opacity:var\(--cco-label-opacity,1\)/)
+  for (const rule of ['.cco-label-style{display:flex;', '.cco-label-style-name{', '.cco-label-style input[type=range]{', '.cco-label-style-value{', '.cco-label-style-reset{', '.cco-label-style-reset:hover:not(:disabled){', '.cco-label-style-reset:disabled{']) assert.ok(CSS.includes(rule), `missing opacity control CSS: ${rule}`)
+  assert.equal(clampLabelOpacity(undefined), 100)
+  assert.equal(clampLabelOpacity(null), 100)
+  assert.equal(clampLabelOpacity(''), 100)
+  assert.equal(clampLabelOpacity('not-a-number'), 100)
+  assert.equal(clampLabelOpacity(19), 20)
+  assert.equal(clampLabelOpacity(101), 100)
+  assert.equal(clampLabelOpacity('72.6'), 73)
+  const memory = new Map()
+  const storage = { getItem: key => memory.has(key) ? memory.get(key) : null, setItem: (key, value) => memory.set(key, value) }
+  assert.equal(readLabelOpacity(storage), 100)
+  assert.equal(persistLabelOpacity(storage, 55), undefined)
+  assert.equal(memory.get(LABEL_OPACITY_KEY), '55')
+  assert.equal(readLabelOpacity(storage), 55)
+  persistLabelOpacity(storage, 0)
+  assert.equal(readLabelOpacity(storage), 20)
+  assert.equal(readLabelOpacity({ getItem() { throw new Error('blocked') } }), 100)
+  assert.equal(readLabelOpacity(null), 100)
+  assert.doesNotThrow(() => persistLabelOpacity({ setItem() { throw new Error('quota') } }, 50))
+  storage.setItem(LABEL_OPACITY_KEY, '<script>')
+  assert.equal(readLabelOpacity(storage), 100)
+})
+
+test('every grade summary renders the live opacity slider and restores the readable default', () => {
+  const storage = (() => { const memory = new Map(); return { getItem: key => memory.has(key) ? memory.get(key) : null, setItem: (key, value) => memory.set(key, value) } })()
+  const render = grade => renderToStaticMarkup(require('react').createElement(GradeSummary, { grade, count: 0, retention: { available: false, message: 'offline', items: [] }, rows: [] }))
+  try {
+    globalThis.window.localStorage = storage
+    const initial = render('S')
+    assert.ok(initial.includes('class="cco-label-style"'))
+    assert.ok(initial.includes('for="cco-label-opacity-S"'))
+    assert.ok(initial.includes('type="range" min="20" max="100" step="1"'))
+    assert.ok(initial.includes('aria-label="标签不透明度 100%"'))
+    assert.ok(initial.includes('aria-valuetext="100%"'))
+    assert.ok(initial.includes('--cco-label-opacity:1'))
+    assert.ok(initial.includes('<span class="cco-label-style-value" aria-hidden="true">100%</span>'))
+    assert.match(initial, /class="cco-label-style-reset" disabled=""[^>]*>恢复默认<\/button>/)
+    assert.equal(setLabelOpacity(72), 72)
+    assert.equal(labelOpacity.get(), 72)
+    assert.equal(storage.getItem(LABEL_OPACITY_KEY), '72')
+    const adjusted = render('B')
+    assert.ok(adjusted.includes('--cco-label-opacity:0.72'))
+    assert.ok(adjusted.includes('value="72"'))
+    assert.ok(adjusted.includes('aria-label="标签透明度 72%"') === false)
+    assert.ok(adjusted.includes('aria-label="标签不透明度 72%"'))
+    assert.ok(adjusted.includes('>72%</span>'))
+    assert.ok(adjusted.includes('title="恢复为 100%">恢复默认</button>'))
+    assert.equal(setLabelOpacity(-50), 20)
+    assert.equal(render('D').includes('--cco-label-opacity:0.2'), true)
+    assert.equal(setLabelOpacity(999), 100)
+    assert.match(render('A'), /class="cco-label-style-reset" disabled=""[^>]*>恢复默认<\/button>/)
+    assert.equal(storage.getItem(LABEL_OPACITY_KEY), '100')
+  } finally {
+    delete globalThis.window.localStorage
+    setLabelOpacity(100)
+  }
 })
 
 test('GradeSummary renders the concrete projected content and degree for every grade without exposing raw secrets', () => {
