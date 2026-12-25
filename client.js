@@ -213,7 +213,8 @@ window.__ModuleLoader__.load({
 .cco-btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;line-height:1.35;padding:6px 11px;border-radius:8px;cursor:pointer;white-space:nowrap;text-decoration:none;box-sizing:border-box}
 .cco-btn:hover{border-color:var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2)}
 .cco-btn:disabled{opacity:.48;cursor:not-allowed}
-.cco-btn.primary{background:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-bg-base)}
+.cco-btn.primary{background:#2563eb;border-color:#2563eb;color:#ffffff;font-weight:600}
+.cco-btn.primary:hover{border-color:#1d4ed8;background:#1d4ed8;color:#ffffff}
 .cco-btn.danger{color:var(--dsw-alias-state-error-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary) 40%,var(--dsw-alias-border-l1))}
 .cco-btn.sm{font-size:12px;padding:4px 8px;border-radius:7px}
 .cco-select{appearance:auto;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);border-radius:8px;padding:6px 7px;font:inherit;font-size:12px;line-height:1.35;max-width:158px;min-width:108px;cursor:pointer}

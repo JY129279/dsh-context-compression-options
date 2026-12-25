@@ -217,6 +217,26 @@ test('status toasts render their actual message for transient updater results in
   assert.match(html, />已延期 7 天<\/div>/)
 })
 
+test('primary action buttons use explicit high-contrast colors independent of theme aliases', () => {
+  const primary = CSS.match(/\.cco-btn\.primary\{([^}]+)\}/)
+  const hover = CSS.match(/\.cco-btn\.primary:hover\{([^}]+)\}/)
+  assert.ok(primary && hover, 'primary and hover rules are present')
+  assert.ok(!primary[1].includes('var('), 'primary fill and foreground are literal, never aliases that can collapse to the same color')
+  assert.ok(!hover[1].includes('var('), 'primary hover stays explicit across themes')
+  const hex = (rule, property) => rule.match(new RegExp(`(?:^|;)${property}:(#[0-9a-f]{6})(?:;|$)`))?.[1]
+  const luminance = (color) => {
+    const channels = color.slice(1).match(/../g).map(pair => parseInt(pair, 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+  }
+  const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05) }
+  for (const rule of [primary[1], hover[1]]) {
+    const background = hex(rule, 'background'); const foreground = hex(rule, 'color')
+    assert.ok(background && foreground, `explicit background and foreground in ${rule}`)
+    const ratio = contrast(background, foreground)
+    assert.ok(ratio >= 4.5, `primary button contrast ${ratio.toFixed(2)} must meet WCAG AA for normal text`)
+  }
+})
+
 test('locate helper pauses tail-follow with reader intent, positions native scrollport, and confirms real geometry', async () => {
   const events = []
   class FakeWheel { constructor(type, init) { this.type = type; this.init = init } }
