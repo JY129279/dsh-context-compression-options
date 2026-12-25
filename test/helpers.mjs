@@ -22,7 +22,7 @@ export async function createHarness(options = {}) {
   const agents = options.agents || new Map()
   ctx.provide('agents', { get(id) { return agents.get(id) } })
   if (options.persistence) ctx.provide('sessionPersistence', options.persistence)
-  const config = { autoCompaction: false, rebuildBudgetTokens: 700, recentTailTokens: 0, defaultRetentionDays: 7, reminderLeadHours: 24, ...(options.config || {}) }
+  const config = { autoCompaction: false, rebuildBudgetTokens: 700, recentTailTokens: 0, defaultRetentionDays: 7, reminderLeadHours: 24, hotUpdate: false, ...(options.config || {}) }
   await ctx.plugin(Engine, config)
   await sleep(20)
   const engine = ctx.compaction

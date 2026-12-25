@@ -35,12 +35,13 @@ window.__ModuleLoader__.load({
       cancel: '取消', confirmRollback: '确认回退（先冻结安全副本）', rollingBack: '回退中…', rollbackDone: '已回退，安全副本已保留。', rollbackBlocked: '当前不可回退', blocked: '禁止回退',
       cleanTitle: '清理到期快照副本', cleanBody: '只删除本插件的外置快照副本和回退索引；不会删除原始会话、已回到会话的上下文或其他快照。', confirmClean: '确认清理副本',
       noticeTitle: '快照到期提醒', noticeExpired: '已到期（应用关闭期间错过的提醒也在这里列出）', noticeDue: '即将到期', remindHint: '请选择延期或清理；到期不会静默删除。查看和回退不会自动续期。', extendExpiredAll: '到期项全部延期', cleanExpiredAll: '清理全部到期项', snooze: '稍后提醒（24 小时）', snoozeNeed: '已到期项请选择延期或清理。', extendFailed: '操作失败', noticeReturn: '查看存档',
-      backToBoard: '返回重要等级榜', locating: '正在切回对话、加载历史并定位…', locateOk: '已定位到该输入并短暂高亮。', locateUnavailable: '该输入仍在排队，尚未进入正式对话视图，暂时无法定位。', locateCompacted: '原始记录仍在，但该输入不在当前对话的活跃视图（已被压缩或回退），无法高亮。', locateFailed: '定位失败：所需历史未能渲染；原始记录未受影响。', locatorHeading: '输入定位', keepState: '返回后保留榜单子页、展开项和滚动位置。',
+      backToBoard: '返回重要等级榜', locating: '正在切回对话、加载历史并定位…', locateOk: '已将该输入滚动到可见位置并短暂高亮。', locateUnavailable: '该输入仍在排队，尚未进入正式对话视图，暂时无法定位。', locateCompacted: '原始记录仍在，但该输入不在当前对话的活跃视图（已被压缩或回退），无法高亮。', locateFailed: '定位失败：所需历史未能渲染；原始记录未受影响。', locateOffscreen: '定位未完成：找到了该输入，但对话视图未能把它滚入可见区域；原始记录未受影响。', locatorHeading: '输入定位', keepState: '返回后保留榜单子页、展开项和滚动位置。',
+      version: '版本', checkUpdate: '检查更新', checkingUpdate: '检查中…', updateAvailable: '立即热更新', downloadingUpdate: '下载校验中…', updatingNow: '正在热更新…', upToDate: '已是最新版本', updateDone: '已热更新，无需重启', updateRestart: '重启后生效', updateFailed: '更新未完成', updateDisabled: '热更新未启用', hotUpdateTitle: '热更新', hotUpdateDesc: '从本项目的官方 GitHub Release 获取稳定版：核对 SHA-256 与包身份，再由 DSH 官方插件管理器和 HMR 加载新版。更新不删除会话、标注或快照，也不改动手动快照目录设置。', updateFound: '发现新版本，可点击「立即热更新」。', updateChecking: '正在查询官方 GitHub Release…', updateQueued: '已开始后台下载校验；通过后会自动热更新，请保持 DSH 运行。',
       settingsTitle: '上下文压缩选项 · 设置', settingsDesc: '管理本插件外置快照的保存位置、默认保存期与提前提醒。这里的快照不是 DSH 原生压缩存档。', currentPath: '当前生效的绝对路径', writable: '可写', notWritable: '不可写', changePath: '修改快照文件保存位置', directoryMode: '修改目录时如何处理旧快照', keepOld: '保留旧目录引用：旧快照继续从旧绝对路径读取，仅新快照写入新目录', migrate: '迁移现有快照：逐份校验复制到新目录并更新引用，旧目录副本保留为备份，不删除', defaultDays: '新快照默认保存天数', leadHours: '到期前提前提醒（小时）', saveSettings: '验证并保存设置', settingsSaved: '设置已保存并持久化；重启后生效。', settingsFailed: '保存失败，原设置与旧引用保持不变：', pathHint: '目录必须为绝对路径；修改时会在新目录真实写入探针，验证失败保留原设置。', settingsNote: '插件状态位于 DSH_HOME 内，不写主 profile 的 cordis.patch.yml，不保存任何 API 密钥。', resetDefaultPath: '填入默认目录', invalidDays: '保存天数须为 1–3650 的整数', invalidLead: '提前提醒须为 1–720 小时', autoEnabled: '自动压缩后端', on: '已接管', off: '手动',
       memoryOnly: '以下内容仅本地显示，快照与榜单中的密钥样式值已脱敏。', status: '最近一次压缩决策', noStatus: '尚无压缩决策；触发条件满足或手动 /compact 时才会冻结并接管。', budget: '重建预算', tail: '近期原文尾窗', sourceTokens: '被替换范围', cardTokens: '重建卡估算', mode: '模式',
       backendLabel: '根压缩服务',
     }
-    const en = { tabTitle: 'Context compression options', ranking: 'Priority board', archive: 'Pre-compression archive', refresh: 'Refresh', refreshNow: 'Refresh now', auto: 'Auto', manual: 'Manual', expand: 'Expand options', collapse: 'Collapse options', locate: 'Locate this input in the conversation', note: 'Manual note (optional)', saveNote: 'Save note', resetAuto: 'Restore automatic grading', close: 'Close', cancel: 'Cancel', rollback: 'Rollback in place', settingsTitle: 'Context compression options · Settings' }
+    const en = { tabTitle: 'Context compression options', ranking: 'Priority board', archive: 'Pre-compression archive', refresh: 'Refresh', refreshNow: 'Refresh now', auto: 'Auto', manual: 'Manual', expand: 'Expand options', collapse: 'Collapse options', locate: 'Locate this input in the conversation', note: 'Manual note (optional)', saveNote: 'Save note', resetAuto: 'Restore automatic grading', close: 'Close', cancel: 'Cancel', rollback: 'Rollback in place', settingsTitle: 'Context compression options · Settings', checkUpdate: 'Check for updates', updateAvailable: 'Install update now', updatingNow: 'Updating…', updateDone: 'Updated — no restart needed', updateRestart: 'Restart required', updateFailed: 'Update not completed', hotUpdateTitle: 'Hot update', hotUpdateDesc: 'Checks the official GitHub Release, verifies SHA-256 and package identity, then asks DSH Plugin Manager and HMR to load the new version without restarting.' }
     const tr = (key) => (zh[key] ?? en[key] ?? key)
 
     function createStore(value) {
@@ -79,6 +80,60 @@ window.__ModuleLoader__.load({
         throw error
       }
       return value
+    }
+
+    /** Locate checks use the real scrollport geometry, never the optimistic click state. */
+    function findScrollParent(element, doc = document) {
+      const view = doc?.defaultView || window
+      for (let node = element?.parentElement; node && node !== doc?.body && node !== doc?.documentElement; node = node.parentElement) {
+        try {
+          const style = view.getComputedStyle(node)
+          if (/(auto|scroll|overlay)/.test(style.overflowY || '') && node.scrollHeight > node.clientHeight + 1) return node
+        } catch {}
+      }
+      return null
+    }
+    function messageVisibleInViewport(target, scroller, win = window) {
+      try {
+        if (!target?.isConnected) return false
+        const r = target.getBoundingClientRect()
+        if (!(r.height > 1 && r.width > 1)) return false
+        const s = scroller ? scroller.getBoundingClientRect() : { top: 0, bottom: win.innerHeight || Infinity, height: win.innerHeight || Infinity }
+        const overlap = Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top)
+        const needed = Math.min(r.height, s.height || r.height) * 0.75
+        return overlap >= needed && r.bottom > 0 && r.top < (win.innerHeight || Infinity)
+      } catch { return false }
+    }
+    function nextPaint(win = window) {
+      return new Promise(resolve => {
+        try { if (typeof win.requestAnimationFrame === 'function') { win.requestAnimationFrame(() => win.requestAnimationFrame(resolve)); return } } catch {}
+        setTimeout(resolve, 32)
+      })
+    }
+    /**
+     * DSH Chat owns bottom-follow and may override a programmatic scroll while it still follows
+     * the tail. Send the same wheel intent a reader would, then position the native scrollport
+     * and require the real target rectangle to overlap its viewport before reporting success.
+     */
+    async function revealLocatedMessage(target, { win = window, doc = document } = {}) {
+      const scroller = findScrollParent(target, doc)
+      if (!scroller) return { visible: messageVisibleInViewport(target, null, win), method: 'no-scroller' }
+      let attempts = 0
+      for (; attempts < 6; attempts++) {
+        if (messageVisibleInViewport(target, scroller, win)) return { visible: true, method: attempts === 0 ? 'already-visible' : 'scrolled', attempts }
+        const s = scroller.getBoundingClientRect()
+        const r = target.getBoundingClientRect()
+        try {
+          const Wheel = win.WheelEvent || win.MouseEvent
+          if (typeof Wheel === 'function') scroller.dispatchEvent(new Wheel('wheel', { bubbles: true, cancelable: true, deltaY: r.top < s.top ? -120 : 120, deltaMode: 0 }))
+        } catch {}
+        const delta = r.top + r.height / 2 - (s.top + s.height / 2)
+        const before = scroller.scrollTop
+        scroller.scrollTop = Math.max(0, Math.min(scroller.scrollHeight - scroller.clientHeight, before + delta))
+        await nextPaint(win)
+        if (messageVisibleInViewport(target, scroller, win)) return { visible: true, method: 'scrolled', attempts: attempts + 1 }
+      }
+      return { visible: false, method: 'not-visible', attempts, scroller }
     }
 
     const overlay = createStore({ notices: { expired: [], due: [], count: 0 }, locator: null })
@@ -174,6 +229,22 @@ window.__ModuleLoader__.load({
       return h('button', { type, className: `cco-btn${kind ? ` ${kind}` : ''}`, onClick, disabled, title, ...rest }, children)
     }
     function Banner({ kind, children }) { return h('div', { className: `cco-banner${kind ? ` ${kind}` : ''}`, role: kind === 'error' ? 'alert' : 'status' }, children) }
+
+    function UpdateControls({ update, busy, onCheck, onInstall }) {
+      if (!update || !update.enabled) return null
+      const running = Boolean(busy || update.busy)
+      const status = update.status
+      const chip = status === 'updated' ? h('span', { className: 'cco-chip gB', title: update.message }, `${tr('updateDone')} · v${update.targetVersion || update.currentVersion}`)
+        : status === 'restart-required' ? h('span', { className: 'cco-chip gC', title: update.message }, `${tr('updateRestart')} · v${update.targetVersion}`)
+          : status === 'failed' ? h('span', { className: 'cco-chip bad', title: update.message }, tr('updateFailed'))
+            : running ? h('span', { className: 'cco-chip gA' }, update.busyLabel || (busy ? tr('checkingUpdate') : tr('updatingNow'))) : null
+      const label = update.available ? (running ? (update.busyLabel || tr('updatingNow')) : `${tr('updateAvailable')} v${update.latestVersion}`)
+        : (running ? tr('checkingUpdate') : tr('checkUpdate'))
+      return h(React.Fragment, null,
+        chip,
+        h(Btn, { kind: update.available ? 'sm primary' : 'sm', disabled: running, onClick: update.available ? onInstall : onCheck, title: tr('hotUpdateDesc') }, label),
+      )
+    }
 
     function RowEditor(props) {
       const { row, board, onPatch, onLocate, onToast } = props
@@ -406,6 +477,8 @@ window.__ModuleLoader__.load({
       const [viewing, setViewing] = useState(null)
       const [preview, setPreview] = useState(null)
       const [cleanTarget, setCleanTarget] = useState(null)
+      const [updateInfo, setUpdateInfo] = useState(null)
+      const [updateBusy, setUpdateBusy] = useState(false)
       const [, force] = useReducer(x => x + 1, 0)
       const rootRef = useRef(null)
       const toastTimer = useRef(null)
@@ -421,14 +494,35 @@ window.__ModuleLoader__.load({
       const loadSnapshots = useCallback(async () => {
         try { const data = await api(`/snapshots?sessionId=${encodeURIComponent(sessionId)}`); setSnapshots(data.snapshots || []) } catch (e) { showToast(errText(e), true, true) }
       }, [sessionId, showToast])
+      const loadUpdate = useCallback(async () => {
+        try { const data = await api('/update/status'); setUpdateInfo(data.update) } catch {}
+      }, [])
+      const checkUpdate = useCallback(async () => {
+        setUpdateBusy(true); showToast(tr('updateChecking'))
+        try {
+          const data = await api('/update/check', { method: 'POST', body: {} })
+          setUpdateInfo(data.update)
+          if (data.update.available) showToast(`${data.update.message}${tr('updateFound')}`, false, true)
+          else if (data.update.status === 'up-to-date') showToast(data.update.message, false, true)
+          else showToast(data.update.message || tr('updateFailed'), true, true)
+        } catch (e) { showToast(`${tr('updateFailed')}：${errText(e)}`, true, true); await loadUpdate() } finally { setUpdateBusy(false) }
+      }, [loadUpdate, showToast])
+      const installUpdate = useCallback(async () => {
+        setUpdateBusy(true)
+        try {
+          const data = await api('/update/install', { method: 'POST', body: {} })
+          setUpdateInfo(data.update); showToast(tr('updateQueued'), false, true)
+        } catch (e) { showToast(`${tr('updateFailed')}：${errText(e)}`, true, true); await loadUpdate() } finally { setUpdateBusy(false) }
+      }, [loadUpdate, showToast])
       useEffect(() => {
         setLocator(null)
         setLoading(true); setBoard(null); setError(null)
-        void loadBoard(); void loadSnapshots()
+        void loadBoard(); void loadSnapshots(); void loadUpdate()
         const a = setInterval(() => { if (document.visibilityState !== 'hidden') void loadBoard() }, 1500)
         const b = setInterval(() => { if (document.visibilityState !== 'hidden') void loadSnapshots() }, 8000)
-        return () => { clearInterval(a); clearInterval(b) }
-      }, [sessionId, loadBoard, loadSnapshots])
+        const u = setInterval(() => { if (document.visibilityState !== 'hidden') void loadUpdate() }, 3000)
+        return () => { clearInterval(a); clearInterval(b); clearInterval(u) }
+      }, [sessionId, loadBoard, loadSnapshots, loadUpdate])
       useEffect(() => { if (rootRef.current && ui.scrollTop) { try { rootRef.current.scrollTop = ui.scrollTop } catch {} } }, [sessionId])
       const switchSubtab = (next) => { ui.subtab = next; setTab(next); if (next === 'archive') { void loadSnapshots(); void reloadNotices() } }
       const onPatch = useCallback(async (id, patch) => {
@@ -457,7 +551,8 @@ window.__ModuleLoader__.load({
             }
           }
           if (!target) { setLocator({ active: true, sessionId, messageId: row.id, seq: row.seq, status: 'failure', text: tr('locateCompacted') }); return }
-          target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' })
+          const landing = await revealLocatedMessage(target)
+          if (!landing.visible) { setLocator({ active: true, sessionId, messageId: row.id, seq: row.seq, status: 'failure', text: tr('locateOffscreen') }); return }
           target.setAttribute('data-cco-locate-highlight', 'on')
           setTimeout(() => { try { target.removeAttribute('data-cco-locate-highlight') } catch {} }, 3600)
           setLocator({ active: true, sessionId, messageId: row.id, seq: row.seq, status: 'success', text: `${tr('locateOk')} 事件 #${row.seq} · ${String(row.id).slice(0, 8)}…` })
@@ -500,10 +595,16 @@ window.__ModuleLoader__.load({
             h('div', { className: 'cco-chips' },
               board?.engine?.activeBackend ? h('span', { className: 'cco-chip gB' }, h('span', { className: 'cco-status-dot' }), `${tr('backendLabel')}：${tr('on')}`) : h('span', { className: 'cco-chip' }, tr('backendLabel')),
               board?.engine ? h('span', { className: 'cco-chip' }, `${tr('memoryOnly')}`) : null,
+              updateInfo ? h('span', { className: 'cco-chip', title: tr('hotUpdateTitle') }, `v${updateInfo.currentVersion}`) : null,
+              h(UpdateControls, { update: updateInfo, busy: updateBusy, onCheck: checkUpdate, onInstall: installUpdate }),
             ),
           ),
           error ? h(Banner, { kind: 'error' }, `读取榜单失败：${error}`) : null,
           toast && !toast.snap ? h(Banner, { kind: toast.error ? 'error' : 'ok' }, toast.text) : null,
+          updateInfo?.status === 'failed' ? h(Banner, { kind: 'error' }, updateInfo.message) : null,
+          updateInfo?.status === 'available' ? h(Banner, { kind: 'ok' }, `${updateInfo.message}${tr('updateFound')}`) : null,
+          updateInfo?.status === 'updated' ? h(Banner, { kind: 'ok' }, updateInfo.message) : null,
+          updateInfo?.status === 'restart-required' ? h(Banner, { kind: 'warn' }, updateInfo.message) : null,
           h('div', { className: 'cco-subtabs', role: 'tablist', 'aria-label': TITLE },
             h('button', { type: 'button', role: 'tab', className: `cco-subtab${tab === 'ranking' ? ' active' : ''}`, 'aria-selected': tab === 'ranking' ? 'true' : 'false', onClick: () => switchSubtab('ranking') }, tr('ranking'), counts ? ` · ${counts.total}` : ''),
             h('button', { type: 'button', role: 'tab', className: `cco-subtab${tab === 'archive' ? ' active' : ''}`, 'aria-selected': tab === 'archive' ? 'true' : 'false', onClick: () => switchSubtab('archive') }, tr('archive'), snapshots.length ? ` · ${snapshots.length}` : ''),
@@ -667,7 +768,7 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots', 'locale', 'sessions'],
       apply,
-      _internals: { zh, en, CSS, View, Row, RowEditor, ArchiveView, NoticeModal, LocatorOverlay, SettingsPage, api, overlay, reloadNotices, createStore },
+      _internals: { zh, en, CSS, View, Row, RowEditor, UpdateControls, ArchiveView, NoticeModal, LocatorOverlay, SettingsPage, api, overlay, reloadNotices, createStore, revealLocatedMessage, messageVisibleInViewport },
     }
   },
 })

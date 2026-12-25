@@ -10,7 +10,7 @@ globalThis.window = { __ModuleLoader__: { load(d) { definition = d } } }
 await import('../client.js')
 const require = createRequire(import.meta.url)
 const client = definition.factory(require)
-const { CSS, Row, NoticeModal, LocatorOverlay, ArchiveView, SettingsPage, createStore } = client._internals
+const { CSS, Row, NoticeModal, LocatorOverlay, ArchiveView, SettingsPage, UpdateControls, createStore, revealLocatedMessage } = client._internals
 
 test('client manifest factory id matches package and registers through formal DSH slots', () => {
   assert.equal(definition.id, 'dsh-context-compression-options')
@@ -117,4 +117,47 @@ test('settings page is a real plugin settings slot component and explains path s
   assert.equal(typeof SettingsPage, 'function')
   const html = renderToStaticMarkup(require('react').createElement(SettingsPage))
   assert.match(html, /cco-settings/)
+})
+
+test('update controls expose check, install, busy, restart and verified-hot-update states without granting restart-free claims on fallback', () => {
+  const base = { enabled: true, busy: false, available: false, status: 'idle', currentVersion: '1.1.0', latestVersion: '1.2.0', targetVersion: null, message: '' }
+  const render = (patch = {}, busy = false) => renderToStaticMarkup(require('react').createElement(UpdateControls, { update: { ...base, ...patch }, busy, onCheck() {}, onInstall() {} }))
+  let html = render()
+  assert.match(html, />检查更新<\/button>/)
+  html = render({ available: true, status: 'available' })
+  assert.match(html, /立即热更新 v1\.2\.0<\/button>/); assert.match(html, /cco-btn sm primary/)
+  html = render({ available: true, status: 'downloading', busy: true, busyLabel: '正在下载并校验更新…' }, true)
+  assert.match(html, /disabled=""/); assert.match(html, /正在下载并校验更新…/)
+  html = render({ status: 'updated', targetVersion: '1.2.0' })
+  assert.match(html, /已热更新，无需重启 · v1\.2\.0/)
+  html = render({ status: 'restart-required', targetVersion: '1.2.0' })
+  assert.match(html, /重启后生效 · v1\.2\.0/); assert.doesNotMatch(html, /无需重启/)
+  html = render({ status: 'failed' })
+  assert.match(html, /更新未完成/); assert.match(html, />检查更新<\/button>/)
+  assert.equal(render({ enabled: false }), '')
+  assert.match(CSS, /\.cco-locator\{[^}]*position:fixed/)
+})
+
+test('locate helper pauses tail-follow with reader intent, positions native scrollport, and confirms real geometry', async () => {
+  const events = []
+  class FakeWheel { constructor(type, init) { this.type = type; this.init = init } }
+  const scroller = {
+    clientHeight: 500, scrollHeight: 2000, scrollTop: 1500, parentElement: null,
+    getBoundingClientRect: () => ({ top: 0, bottom: 500, height: 500 }),
+    dispatchEvent(event) { events.push(event); return true },
+  }
+  const target = {
+    isConnected: true, parentElement: scroller, height: 76, width: 400,
+    getBoundingClientRect() { const top = 100 - scroller.scrollTop; return { top, bottom: top + this.height, height: this.height, width: this.width } },
+  }
+  const doc = { defaultView: { getComputedStyle: () => ({ overflowY: 'auto' }) } }
+  const win = { WheelEvent: FakeWheel, innerHeight: 800, getComputedStyle: doc.defaultView.getComputedStyle, requestAnimationFrame(cb) { cb(); return 1 } }
+  const result = await revealLocatedMessage(target, { win, doc })
+  assert.equal(result.visible, true); assert.equal(result.method, 'scrolled'); assert.equal(result.attempts, 1)
+  assert.equal(scroller.scrollTop, 0)
+  assert.equal(events.length, 1); assert.equal(events[0].type, 'wheel'); assert.equal(events[0].init.deltaY, -120)
+  // A host that refuses programmatic positioning must produce an honest failure, never optimistic success.
+  Object.defineProperty(scroller, 'scrollTop', { get: () => 1500, set() {} })
+  const refused = await revealLocatedMessage(target, { win, doc })
+  assert.equal(refused.visible, false); assert.equal(refused.method, 'not-visible'); assert.equal(refused.attempts, 6)
 })

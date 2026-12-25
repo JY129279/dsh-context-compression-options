@@ -1,0 +1,65 @@
+{
+  "schema": "cco-hot-update-acceptance/v1",
+  "observedAt": "2026-12-25T09:32:12.824Z",
+  "runtime": "DSH 0.3.0-rc.2 isolated real Web Host + browser, NODE_ENV=test loopback release feed",
+  "note": "Versions 1.1.1 and 1.1.2 are disposable acceptance builds of the same v1.1.0 source with only version fields bumped. No fake HMR or fake UI: real DSH HMR, real installed node_modules package, real Playwright clicks. Feed URLs are loopback only in this test; production default is official GitHub Releases over HTTPS.",
+  "firstUpdate": {
+    "from": "1.1.0",
+    "to": "1.1.1",
+    "trigger": "automatic startup check",
+    "takeoverConfirmed": true
+  },
+  "uiDrivenUpdate": {
+    "from": "1.1.1",
+    "to": "1.1.2",
+    "beforeStatus": "updated",
+    "manualCheckResult": "available",
+    "button": "立即热更新 v1.1.2",
+    "transitions": [
+      "updated"
+    ],
+    "tabStillPresent": 1,
+    "rowsBefore": 13,
+    "rowsAfter": 13,
+    "sameDocumentMarker": {
+      "marker": "same-document-without-reload",
+      "startedAt": 1798191140952
+    },
+    "consoleErrors": []
+  },
+  "hostProcess": {
+    "pid": 25824,
+    "startedAt": "2026-12-25T09:30:21.208Z",
+    "samePidThroughout": true,
+    "restarted": false
+  },
+  "preservedPluginFiles": {
+    "count": 7,
+    "unchanged": true,
+    "scope": "annotations, snapshots, index.json, settings.json excluding updates/"
+  },
+  "cleanup": {
+    "backupDirectoriesRemaining": 0,
+    "stageDirectoriesRemaining": 0
+  },
+  "trace": [
+    "2026-12-25T09:30:22.824Z pid=25824 info updater ready: running v1.1.0, pid=25824, state=idle",
+    "2026-12-25T09:30:28.525Z pid=25824 info install queued: v1.1.0 -> v1.1.1, pid=25824",
+    "2026-12-25T09:30:28.534Z pid=25824 info staged verified v1.1.1 (32 files) at E:\\Work\\dsh-context-compression-options\\.verify\\home\\dsh-context-compression-options\\updates\\dsh-context-compression-options-1.1.1.tgz",
+    "2026-12-25T09:30:28.534Z pid=25824 info install started: target=v1.1.1, pid=25824, hmr=true, attempt=0e299b73-c455-4a22-a096-4c5f1acdd3d1",
+    "2026-12-25T09:30:28.550Z pid=25824 info hot swap files ready: v1.1.0 -> v1.1.1, requesting HMR reconcile",
+    "2026-12-25T09:30:28.669Z pid=25824 info updater ready: running v1.1.1, pid=25824, state=updated",
+    "2026-12-25T09:30:28.697Z pid=25824 info hot update takeover confirmed: v1.1.1",
+    "2026-12-25T09:32:23.215Z pid=25824 info install queued: v1.1.1 -> v1.1.2, pid=25824",
+    "2026-12-25T09:32:23.223Z pid=25824 info staged verified v1.1.2 (32 files) at E:\\Work\\dsh-context-compression-options\\.verify\\home\\dsh-context-compression-options\\updates\\dsh-context-compression-options-1.1.2.tgz",
+    "2026-12-25T09:32:23.224Z pid=25824 info install started: target=v1.1.2, pid=25824, hmr=true, attempt=3886847c-4d07-4191-9b4a-b8f7868fed00",
+    "2026-12-25T09:32:23.236Z pid=25824 info hot swap files ready: v1.1.1 -> v1.1.2, requesting HMR reconcile",
+    "2026-12-25T09:32:23.365Z pid=25824 info updater ready: running v1.1.2, pid=25824, state=updated",
+    "2026-12-25T09:32:23.397Z pid=25824 info hot update takeover confirmed: v1.1.2"
+  ],
+  "ui": {
+    "headerAfter": "上下文压缩选项 | 本地优先 · 按丢失后的损失排序 · 不是模型摘要 | 根压缩服务：已接管 | 以下内容仅本地显示，快照与榜单中的密钥样式值已脱敏。 | v1.1.2 | 已热更新，无需重启 · v1.1.2 | 检查更新",
+    "banner": "已热更新至 v1.1.2，新版本已接管。"
+  },
+  "success": true
+}

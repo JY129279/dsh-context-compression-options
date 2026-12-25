@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import {
-  CcoError, GRADES, PLUGIN_ID, PROTOCOL_VERSION, atomicWriteFile, atomicWriteJson, cloneJson, ensureDir,
+  CcoError, GRADES, PLUGIN_ID, PLUGIN_VERSION, PROTOCOL_VERSION, atomicWriteFile, atomicWriteJson, cloneJson, ensureDir,
   nowIso, randomId, readJson, redactSecrets, safeSessionId, safeSnapshotId, scrubJson, sha256, validateDirectoryWritable,
 } from './util.js'
 
@@ -82,7 +82,7 @@ export class ContextStore {
       rootDirectory: this.root,
       indexFile: this.indexFile,
       defaultDirectory: this.defaultSnapshotDirectory,
-      pluginVersion: '1.0.1',
+      pluginVersion: PLUGIN_VERSION,
     }
   }
 
@@ -318,7 +318,7 @@ export class ContextStore {
       schema: SNAPSHOT_SCHEMA,
       schemaVersion: 1,
       plugin: PLUGIN_ID,
-      pluginVersion: '1.0.1',
+      pluginVersion: PLUGIN_VERSION,
       id,
       sessionId,
       title,

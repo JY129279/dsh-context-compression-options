@@ -1,5 +1,6 @@
 /** Authenticated same-origin Host API consumed by the Client tab and bundle settings page. */
 import { CcoError, PLUGIN_ID, PLUGIN_TITLE } from './util.js'
+import { assertUpdaterReady } from './updater.js'
 
 export const API_BASE = '/api/context-compression-options'
 const MAX_JSON_BYTES = 64 * 1024
@@ -92,6 +93,16 @@ export function registerHttpApi(uiCtx, engine) {
         const before = engine.store.getSettings().snapshotDirectory
         const result = engine.store.updateSettings(patch)
         return json({ ok: true, ...result, previousDirectory: before })
+      })
+      route('/update/status', ['GET'], async () => json({ ok: true, update: engine.updater.snapshot() }))
+      route('/update/check', ['POST'], async (request) => {
+        await readJson(request)
+        return json({ ok: true, update: await engine.updater.check({ force: true }) })
+      })
+      route('/update/install', ['POST'], async (request) => {
+        await readJson(request)
+        assertUpdaterReady(engine.updater)
+        return json({ ok: true, accepted: true, update: engine.updater.requestInstall() })
       })
     } catch (error) {
       for (const d of disposers) { try { Promise.resolve(d()).catch(() => {}) } catch {} }

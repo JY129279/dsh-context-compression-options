@@ -4,6 +4,8 @@
  * `compaction-basic`; its commits are ordinary surface replacements in the append-only log.
  */
 import { randomUUID } from 'node:crypto'
+import path from 'node:path'
+import fs from 'node:fs'
 import {
   CompactionEngine, ManualCompactionError, compactCheckpointSource,
   toolPairingBalancedAfter, toolPairingBalancedBefore,
@@ -14,7 +16,8 @@ import { analyzeInputs } from './analyzer.js'
 import { BudgetConflictError, IntegrityError, buildPriorityCard, buildRollbackCard } from './rebuild.js'
 import { isLogicallyActive, rawUserInputs } from './session-index.js'
 import { registerHttpApi } from './server.js'
-import { CcoError, PLUGIN_ID, nowIso, safeSessionId, safeSnapshotId } from './util.js'
+import { HotUpdater } from './updater.js'
+import { CcoError, PLUGIN_ID, PLUGIN_VERSION, nowIso, safeSessionId, safeSnapshotId } from './util.js'
 
 const MODEL_ID = 'priority-rebuild-v1'
 const ROLLBACK_MODEL_ID = 'rollback-restore-v1'
@@ -63,6 +66,24 @@ export default class PriorityCompactionEngine extends CompactionEngine {
     this.pluginConfig = config && typeof config === 'object' ? config : {}
     this.store = new ContextStore({ config: this.pluginConfig })
     this.startedAt = Date.now()
+    // Deterministic loopback feed for the isolated hot-update acceptance run; unavailable in normal use.
+    const testFeed = process.env.NODE_ENV === 'test' && /^http:\/\/127\.0\.0\.1:\d+$/.test(process.env.CCO_UPDATE_TEST_FEED_URL || '') ? process.env.CCO_UPDATE_TEST_FEED_URL : null
+    this.updater = new HotUpdater({
+      updatesDirectory: path.join(this.store.root, 'updates'),
+      currentVersion: PLUGIN_VERSION,
+      // Existing profiles may carry an older plugin config without the new keys; opt out only explicitly.
+      enabled: this.pluginConfig.hotUpdate !== false,
+      autoInstall: this.pluginConfig.autoInstallUpdate !== false,
+      intervalHours: this.pluginConfig.updateCheckIntervalHours ?? 6,
+      managerProvider: () => this.ctx.get?.('pluginManager') ?? this.ctx.pluginManager ?? null,
+      hmrProvider: () => this.ctx.get?.('hmr') ?? this.ctx.hmr ?? null,
+      logger: (level, message) => {
+        this._log(level, message)
+        if (testFeed && process.env.CCO_UPDATE_TEST_LOG) { try { fs.appendFileSync(process.env.CCO_UPDATE_TEST_LOG, `${new Date().toISOString()} pid=${process.pid} ${level} ${message}\n`) } catch {} }
+      },
+      ...(testFeed ? { downloadBase: `${testFeed}/releases/download`, releaseApiUrl: `${testFeed}/releases/latest` } : {}),
+    })
+    if (typeof ctx.effect === 'function') ctx.effect(() => { this.updater.start(); return () => this.updater.stop() }, 'context-compression-options.updater')
     this.lastAutoTurn = new WeakMap()
     this.overflowRetries = new WeakMap()
     this.overflowAgents = new WeakMap()
@@ -72,7 +93,7 @@ export default class PriorityCompactionEngine extends CompactionEngine {
     }
   }
 
-  get version() { return '1.0.1' }
+  get version() { return PLUGIN_VERSION }
   get snapshotDirectory() { return this.store.getSettings().snapshotDirectory }
 
   _log(level, message) {

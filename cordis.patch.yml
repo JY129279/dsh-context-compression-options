@@ -17,3 +17,6 @@
         autoThresholdTokens: 120000
         rebuildBudgetTokens: 12000
         recentTailTokens: 6000
+        hotUpdate: true
+        autoInstallUpdate: true
+        updateCheckIntervalHours: 6

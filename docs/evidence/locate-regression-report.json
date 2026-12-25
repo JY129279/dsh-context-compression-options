@@ -1,0 +1,124 @@
+{
+  "schema": "cco-locate-regression/v1",
+  "capturedAt": "2026-12-25T09:33:00Z",
+  "runtime": "DSH 0.3.0-rc.2 isolated real Web UI, Edge headless 1680x1050, 13 message fixture",
+  "beforeFix": "Old code announced success in ~250ms while first target was still at top=-2283..-2207 (far above viewport), relying on a smooth scroll that had not landed.",
+  "targets": [
+    {
+      "rowIndex": 0,
+      "turnObserved": "1",
+      "observations": [
+        {
+          "atMs": 100,
+          "highlight": false,
+          "rectTop": -2412,
+          "rectBottom": -2336,
+          "insideWindow": false,
+          "statusText": "输入定位：正在切回对话、加载历史并定位… | 返回重要等级榜"
+        },
+        {
+          "atMs": 250,
+          "highlight": true,
+          "rectTop": 92,
+          "rectBottom": 168,
+          "insideWindow": true,
+          "statusText": "输入定位：已将该输入滚动到可见位置并短暂高亮。 事件 #2 · 73da8a92… | 返回重要等级榜"
+        },
+        {
+          "atMs": 600,
+          "highlight": true,
+          "rectTop": 92,
+          "rectBottom": 168,
+          "insideWindow": true,
+          "statusText": "输入定位：已将该输入滚动到可见位置并短暂高亮。 事件 #2 · 73da8a92… | 返回重要等级榜"
+        },
+        {
+          "atMs": 4000,
+          "highlight": false,
+          "rectTop": 92,
+          "rectBottom": 168,
+          "insideWindow": true,
+          "statusText": "输入定位：已将该输入滚动到可见位置并短暂高亮。 事件 #2 · 73da8a92… | 返回重要等级榜"
+        }
+      ]
+    },
+    {
+      "rowIndex": 5,
+      "turnObserved": "6",
+      "observations": [
+        {
+          "atMs": 100,
+          "highlight": false,
+          "rectTop": 1685,
+          "rectBottom": 1761,
+          "insideWindow": false,
+          "statusText": "输入定位：正在切回对话、加载历史并定位… | 返回重要等级榜"
+        },
+        {
+          "atMs": 250,
+          "highlight": true,
+          "rectTop": 525,
+          "rectBottom": 601,
+          "insideWindow": true,
+          "statusText": "输入定位：已将该输入滚动到可见位置并短暂高亮。 事件 #32 · 34d120c7… | 返回重要等级榜"
+        },
+        {
+          "atMs": 600,
+          "highlight": true,
+          "rectTop": 525,
+          "rectBottom": 601,
+          "insideWindow": true,
+          "statusText": "输入定位：已将该输入滚动到可见位置并短暂高亮。 事件 #32 · 34d120c7… | 返回重要等级榜"
+        },
+        {
+          "atMs": 4000,
+          "highlight": false,
+          "rectTop": 525,
+          "rectBottom": 601,
+          "insideWindow": true,
+          "statusText": "输入定位：已将该输入滚动到可见位置并短暂高亮。 事件 #32 · 34d120c7… | 返回重要等级榜"
+        }
+      ]
+    },
+    {
+      "rowIndex": 11,
+      "turnObserved": "12",
+      "observations": [
+        {
+          "atMs": 100,
+          "highlight": false,
+          "rectTop": 1826,
+          "rectBottom": 1902,
+          "insideWindow": false,
+          "statusText": "输入定位：正在切回对话、加载历史并定位… | 返回重要等级榜"
+        },
+        {
+          "atMs": 250,
+          "highlight": true,
+          "rectTop": 525,
+          "rectBottom": 601,
+          "insideWindow": true,
+          "statusText": "输入定位：已将该输入滚动到可见位置并短暂高亮。 事件 #68 · 9a195c21… | 返回重要等级榜"
+        },
+        {
+          "atMs": 600,
+          "highlight": true,
+          "rectTop": 525,
+          "rectBottom": 601,
+          "insideWindow": true,
+          "statusText": "输入定位：已将该输入滚动到可见位置并短暂高亮。 事件 #68 · 9a195c21… | 返回重要等级榜"
+        },
+        {
+          "atMs": 4000,
+          "highlight": false,
+          "rectTop": 525,
+          "rectBottom": 601,
+          "insideWindow": true,
+          "statusText": "输入定位：已将该输入滚动到可见位置并短暂高亮。 事件 #68 · 9a195c21… | 返回重要等级榜"
+        }
+      ]
+    }
+  ],
+  "result": "All three targets (oldest/following-tail start, middle, newer) were moved into the real viewport by 250ms and stayed there with highlight on until the intended ~3.6s removal; success text only appears after visibility confirmation.",
+  "success": true
+}
