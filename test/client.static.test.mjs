@@ -58,8 +58,11 @@ test('grade summary CSS exposes hover/focus retention cards with scrollable cont
   assert.match(CSS, /\.cco-ret-item\.omitted,\.cco-ret-item\.excluded\{[^}]*border-style:dashed/)
 })
 
-test('hover label opacity is adjustable in place, bounded, and persisted locally with safe fallbacks', () => {
-  assert.match(CSS, /\.cco-grade-card\{[^}]*opacity:var\(--cco-label-opacity,1\)/)
+test('hover label uses an adjustable pure-black backdrop mask while keeping text opaque', () => {
+  assert.match(CSS, /\.cco-grade-card\{[^}]*background-color:#000;background-color:rgba\(0,0,0,var\(--cco-mask-opacity,1\)\)/)
+  assert.match(CSS, /\.cco-grade-card\{[^}]*opacity:1;transition:background-color \.08s linear/)
+  assert.doesNotMatch(CSS, /\.cco-grade-card\{[^}]*opacity:var\(/)
+  for (const token of ['--dsw-alias-label-primary:#f5f7fb', '--dsw-alias-label-secondary:#c9d1dd', '--dsw-alias-label-caption:#a8b3c4']) assert.ok(CSS.includes(token), `missing readable on-black text color: ${token}`)
   for (const rule of ['.cco-label-style{display:flex;', '.cco-label-style-name{', '.cco-label-style input[type=range]{', '.cco-label-style-value{', '.cco-label-style-reset{', '.cco-label-style-reset:hover:not(:disabled){', '.cco-label-style-reset:disabled{']) assert.ok(CSS.includes(rule), `missing opacity control CSS: ${rule}`)
   assert.equal(clampLabelOpacity(undefined), 100)
   assert.equal(clampLabelOpacity(null), 100)
@@ -83,7 +86,7 @@ test('hover label opacity is adjustable in place, bounded, and persisted locally
   assert.equal(readLabelOpacity(storage), 100)
 })
 
-test('every grade summary renders the live opacity slider and restores the readable default', () => {
+test('every grade summary renders the live mask slider and restores the solid-black default', () => {
   const storage = (() => { const memory = new Map(); return { getItem: key => memory.has(key) ? memory.get(key) : null, setItem: (key, value) => memory.set(key, value) } })()
   const render = grade => renderToStaticMarkup(require('react').createElement(GradeSummary, { grade, count: 0, retention: { available: false, message: 'offline', items: [] }, rows: [] }))
   try {
@@ -92,23 +95,22 @@ test('every grade summary renders the live opacity slider and restores the reada
     assert.ok(initial.includes('class="cco-label-style"'))
     assert.ok(initial.includes('for="cco-label-opacity-S"'))
     assert.ok(initial.includes('type="range" min="20" max="100" step="1"'))
-    assert.ok(initial.includes('aria-label="标签不透明度 100%"'))
+    assert.ok(initial.includes('aria-label="黑色蒙版不透明度 100%"'))
     assert.ok(initial.includes('aria-valuetext="100%"'))
-    assert.ok(initial.includes('--cco-label-opacity:1'))
+    assert.ok(initial.includes('--cco-mask-opacity:1'))
     assert.ok(initial.includes('<span class="cco-label-style-value" aria-hidden="true">100%</span>'))
     assert.match(initial, /class="cco-label-style-reset" disabled=""[^>]*>恢复默认<\/button>/)
     assert.equal(setLabelOpacity(72), 72)
     assert.equal(labelOpacity.get(), 72)
     assert.equal(storage.getItem(LABEL_OPACITY_KEY), '72')
     const adjusted = render('B')
-    assert.ok(adjusted.includes('--cco-label-opacity:0.72'))
+    assert.ok(adjusted.includes('--cco-mask-opacity:0.72'))
     assert.ok(adjusted.includes('value="72"'))
-    assert.ok(adjusted.includes('aria-label="标签透明度 72%"') === false)
-    assert.ok(adjusted.includes('aria-label="标签不透明度 72%"'))
+    assert.ok(adjusted.includes('aria-label="黑色蒙版不透明度 72%"'))
     assert.ok(adjusted.includes('>72%</span>'))
-    assert.ok(adjusted.includes('title="恢复为 100%">恢复默认</button>'))
+    assert.ok(adjusted.includes('title="恢复为 100%（纯黑不透明）">恢复默认</button>'))
     assert.equal(setLabelOpacity(-50), 20)
-    assert.equal(render('D').includes('--cco-label-opacity:0.2'), true)
+    assert.equal(render('D').includes('--cco-mask-opacity:0.2'), true)
     assert.equal(setLabelOpacity(999), 100)
     assert.match(render('A'), /class="cco-label-style-reset" disabled=""[^>]*>恢复默认<\/button>/)
     assert.equal(storage.getItem(LABEL_OPACITY_KEY), '100')

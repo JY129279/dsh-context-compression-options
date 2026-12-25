@@ -115,7 +115,7 @@ test('stable semantic version comparison rejects down/partial/prerelease version
   assert.equal(isNewerVersion(NEXT_VERSION, PLUGIN_VERSION), true)
   assert.equal(isNewerVersion(PLUGIN_VERSION, NEXT_VERSION), false)
   assert.equal(isNewerVersion('garbage', '1.1.0'), false)
-  assert.equal(PLUGIN_VERSION, '1.3.0')
+  assert.equal(PLUGIN_VERSION, '1.3.1')
 })
 
 test('checksum parser and tarball inspection validate package identity and reject unsafe archives', () => {

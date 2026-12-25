@@ -5,7 +5,7 @@ import crypto from 'node:crypto'
 
 export const PLUGIN_ID = 'dsh-context-compression-options'
 export const PLUGIN_TITLE = '上下文压缩选项'
-export const PLUGIN_VERSION = '1.3.0'
+export const PLUGIN_VERSION = '1.3.1'
 export const PROTOCOL_VERSION = 1
 export const GRADES = Object.freeze(['S', 'A', 'B', 'C', 'D'])
 export const GRADE_RISK = Object.freeze({ S: 5, A: 4, B: 3, C: 2, D: 1 })

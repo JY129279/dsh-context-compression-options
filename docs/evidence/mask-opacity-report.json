@@ -1,0 +1,144 @@
+{
+  "browser": "Edge headless",
+  "errors": [],
+  "initial": {
+    "cards": [
+      {
+        "id": "cco-grade-pop-S",
+        "background": "rgb(0, 0, 0)",
+        "opacity": "1",
+        "text": "rgb(245, 247, 251)"
+      },
+      {
+        "id": "cco-grade-pop-A",
+        "background": "rgb(0, 0, 0)",
+        "opacity": "1",
+        "text": "rgb(245, 247, 251)"
+      },
+      {
+        "id": "cco-grade-pop-B",
+        "background": "rgb(0, 0, 0)",
+        "opacity": "1",
+        "text": "rgb(245, 247, 251)"
+      },
+      {
+        "id": "cco-grade-pop-C",
+        "background": "rgb(0, 0, 0)",
+        "opacity": "1",
+        "text": "rgb(245, 247, 251)"
+      },
+      {
+        "id": "cco-grade-pop-D",
+        "background": "rgb(0, 0, 0)",
+        "opacity": "1",
+        "text": "rgb(245, 247, 251)"
+      }
+    ],
+    "stored": null
+  },
+  "adjusted": {
+    "cards": [
+      {
+        "id": "cco-grade-pop-S",
+        "background": "rgba(0, 0, 0, 0.55)",
+        "opacity": "1",
+        "text": "rgb(245, 247, 251)"
+      },
+      {
+        "id": "cco-grade-pop-A",
+        "background": "rgba(0, 0, 0, 0.55)",
+        "opacity": "1",
+        "text": "rgb(245, 247, 251)"
+      },
+      {
+        "id": "cco-grade-pop-B",
+        "background": "rgba(0, 0, 0, 0.55)",
+        "opacity": "1",
+        "text": "rgb(245, 247, 251)"
+      },
+      {
+        "id": "cco-grade-pop-C",
+        "background": "rgba(0, 0, 0, 0.55)",
+        "opacity": "1",
+        "text": "rgb(245, 247, 251)"
+      },
+      {
+        "id": "cco-grade-pop-D",
+        "background": "rgba(0, 0, 0, 0.55)",
+        "opacity": "1",
+        "text": "rgb(245, 247, 251)"
+      }
+    ],
+    "stored": "55"
+  },
+  "afterReload": {
+    "cards": [
+      {
+        "id": "cco-grade-pop-S",
+        "background": "rgba(0, 0, 0, 0.55)",
+        "opacity": "1",
+        "text": "rgb(245, 247, 251)"
+      },
+      {
+        "id": "cco-grade-pop-A",
+        "background": "rgba(0, 0, 0, 0.55)",
+        "opacity": "1",
+        "text": "rgb(245, 247, 251)"
+      },
+      {
+        "id": "cco-grade-pop-B",
+        "background": "rgba(0, 0, 0, 0.55)",
+        "opacity": "1",
+        "text": "rgb(245, 247, 251)"
+      },
+      {
+        "id": "cco-grade-pop-C",
+        "background": "rgba(0, 0, 0, 0.55)",
+        "opacity": "1",
+        "text": "rgb(245, 247, 251)"
+      },
+      {
+        "id": "cco-grade-pop-D",
+        "background": "rgba(0, 0, 0, 0.55)",
+        "opacity": "1",
+        "text": "rgb(245, 247, 251)"
+      }
+    ],
+    "stored": "55"
+  },
+  "afterReset": {
+    "cards": [
+      {
+        "id": "cco-grade-pop-S",
+        "background": "rgb(0, 0, 0)",
+        "opacity": "1",
+        "text": "rgb(245, 247, 251)"
+      },
+      {
+        "id": "cco-grade-pop-A",
+        "background": "rgb(0, 0, 0)",
+        "opacity": "1",
+        "text": "rgb(245, 247, 251)"
+      },
+      {
+        "id": "cco-grade-pop-B",
+        "background": "rgb(0, 0, 0)",
+        "opacity": "1",
+        "text": "rgb(245, 247, 251)"
+      },
+      {
+        "id": "cco-grade-pop-C",
+        "background": "rgb(0, 0, 0)",
+        "opacity": "1",
+        "text": "rgb(245, 247, 251)"
+      },
+      {
+        "id": "cco-grade-pop-D",
+        "background": "rgb(0, 0, 0)",
+        "opacity": "1",
+        "text": "rgb(245, 247, 251)"
+      }
+    ],
+    "stored": "100"
+  }
+}
