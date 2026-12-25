@@ -1,42 +1,47 @@
 {
-  "observedAt": "2026-12-24T22:37:35.919Z",
+  "observedAt": "2026-12-25T09:41:19.835Z",
   "repository": "https://github.com/JY129279/dsh-context-compression-options",
   "repositoryCreatedAt": "2026-12-24T22:26:02Z",
-  "pullRequest": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/26360",
-  "pullRequestNumber": 26360,
-  "state": "open",
-  "merged": false,
-  "indexed": false,
-  "branch": "add-dsh-context-compression-options",
-  "headCommit": "8970d92af8712d157423293dc96770ec028a9f2d",
+  "release": "https://github.com/JY129279/dsh-context-compression-options/releases/tag/v1.1.0",
+  "releaseCommit": "fc1787ba3c05b32f9ecb3fcdd25b7c67dd8d1a7b",
   "submission": {
-    "addedFiles": [
+    "pullRequest": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/26360",
+    "pullRequestNumber": 26360,
+    "state": "open",
+    "merged": false,
+    "indexed": false,
+    "branch": "add-dsh-context-compression-options",
+    "headCommit": "a56e372c5e3fa6bcf424aa37934e2b74820d8b80",
+    "title": "docs(plugin): update JY129279/dsh-context-compression-options for v1.1.0",
+    "updatedEntry": [
       "data/plugins/JY129279__dsh-context-compression-options.yml"
     ],
-    "branchFilesChangedVsBase": 1
+    "changedFilesVsBase": 1,
+    "descriptionRefreshedFor": "v1.1.0 accurate rollback boundary, reliable locate and checksum-verified HMR hot updates",
+    "tarball": "https://github.com/JY129279/dsh-context-compression-options/releases/latest/download/dsh-context-compression-options-latest.tgz",
+    "tarballSha256": "b48387ff5d8c4fd0ac9a2a208b94b74f45368f9aab6b62944ecd46cd764dd181"
   },
   "pullRequestCheck": {
     "name": "PR check",
     "workflow": ".github/workflows/pr-check.yml",
-    "runId": 51678942964,
-    "url": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/actions/runs/51678942964",
+    "runId": 51764039696,
+    "url": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/actions/runs/51764039696",
     "status": "completed",
     "conclusion": "success",
-    "note": "Formatting, awesome-lint, README consistency, package tests all passed."
+    "note": "Formatting, schema, awesome-lint, generated README consistency and repository tests passed on refreshed entry."
   },
   "submissionGate": {
     "name": "Submission gate",
     "workflow": ".github/workflows/pr-gate.yml",
-    "runId": 51679344414,
-    "runNumber": 44776,
-    "url": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/actions/runs/51679344414",
-    "jobId": 159750670517,
+    "runId": 51764376544,
+    "jobId": 160026750973,
+    "url": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/actions/runs/51764376544",
     "status": "completed",
     "conclusion": "failure",
-    "rawMessage": "https://github.com/JY129279/dsh-context-compression-options — repository is 0.0 days old (needs 1) — nothing to do: this check re-runs by itself and should clear in about 24h. No need to resubmit, push, or close and reopen; the age bar is the only thing failing here."
+    "rawMessage": "https://github.com/JY129279/dsh-context-compression-options — repository is 0.5 days old (needs 1) — nothing to do: this check re-runs by itself and should clear in about 13h. No need to resubmit, push, or close and reopen; the age bar is the only thing failing here."
   },
-  "reason": "Only repository age: 0.0 days old; minimum is 1 day. No code/description/other failure is reported by the gate.",
+  "reason": "Only repository age: 0.5 days old; minimum is 1 day. The entry passed the PR check and the gate reported no other failure.",
   "earliestEligibleAtUtc": "2026-12-25T22:26:02Z",
   "earliestEligibleAtAsiaShanghai": "2026-12-26T06:26:02+08:00",
-  "nextStep": "Do not fake dates or reuse unrelated old repository. Keep branch/PR open. The upstream gate comments that it re-runs by itself; after the time above recheck PR 26360 and the Re-check gated submissions workflow (https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/actions/workflows/regate.yml) or ask maintainers to rerun. Only after merged/indexed may status be called listed."
+  "nextStep": "Keep the refreshed branch/PR open. The gate states it re-runs by itself; after the time above recheck PR 26360 or the Re-check gated submissions workflow. Only after merged and indexed may status be called listed."
 }
