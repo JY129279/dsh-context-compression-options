@@ -1,47 +1,59 @@
 {
-  "observedAt": "2026-12-25T09:41:19.835Z",
+  "observedAt": "2026-12-25T11:36:21.630Z",
   "repository": "https://github.com/JY129279/dsh-context-compression-options",
   "repositoryCreatedAt": "2026-12-24T22:26:02Z",
-  "release": "https://github.com/JY129279/dsh-context-compression-options/releases/tag/v1.1.0",
-  "releaseCommit": "fc1787ba3c05b32f9ecb3fcdd25b7c67dd8d1a7b",
+  "release": "https://github.com/JY129279/dsh-context-compression-options/releases/tag/v1.3.1",
+  "releaseCommit": "eb3d71a4c5f25bec9d6dca04cdcf6c7a752a9c1e",
+  "releasePublishedAt": "2026-12-25T11:21:07Z",
   "submission": {
     "pullRequest": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/26360",
     "pullRequestNumber": 26360,
     "state": "open",
     "merged": false,
     "indexed": false,
+    "mergeable": true,
+    "mergeableState": "unstable",
     "branch": "add-dsh-context-compression-options",
-    "headCommit": "a56e372c5e3fa6bcf424aa37934e2b74820d8b80",
-    "title": "docs(plugin): update JY129279/dsh-context-compression-options for v1.1.0",
+    "headRepo": "JY129279/awesome-dsh-plugin",
+    "headCommit": "01bb50787dbec229e3f448d90ab0d1f8f6f8647a",
+    "title": "docs(plugin): update JY129279/dsh-context-compression-options for v1.3.1",
+    "changedFiles": 1,
+    "additions": 7,
+    "deletions": 0,
+    "commits": 7,
     "updatedEntry": [
       "data/plugins/JY129279__dsh-context-compression-options.yml"
     ],
-    "changedFilesVsBase": 1,
-    "descriptionRefreshedFor": "v1.1.0 accurate rollback boundary, reliable locate and checksum-verified HMR hot updates",
+    "entryBlobSha": "149eace82229bf67e2898c6f820ff25f3ee03ef2",
+    "descriptionRefreshedFor": "v1.3.1: retention previews, pure-black hover backdrop mask with background-only opacity, reliable locate and checksum-verified HMR hot updates",
     "tarball": "https://github.com/JY129279/dsh-context-compression-options/releases/latest/download/dsh-context-compression-options-latest.tgz",
-    "tarballSha256": "b48387ff5d8c4fd0ac9a2a208b94b74f45368f9aab6b62944ecd46cd764dd181"
+    "tarballSha256": "d9d2795d5049bebdc40730314e227391611948e8ca203cae1b37873e762b4304"
   },
   "pullRequestCheck": {
     "name": "PR check",
-    "workflow": ".github/workflows/pr-check.yml",
-    "runId": 51764039696,
-    "url": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/actions/runs/51764039696",
+    "jobName": "check",
+    "workflowRunId": 51777828479,
+    "jobId": 160070040668,
+    "url": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/actions/runs/51777828479/job/160070040668",
+    "startedAt": "2026-12-25T11:27:59Z",
+    "completedAt": "2026-12-25T11:31:26Z",
     "status": "completed",
     "conclusion": "success",
-    "note": "Formatting, schema, awesome-lint, generated README consistency and repository tests passed on refreshed entry."
+    "note": "Every step of the actual check job passed, including npm ci, stale-fork guard, plugin entry directory and generated README consistency, awesome-lint, added-date/capability-disclosure/discussion-adoption/entry-path/published-npm-identity/targeted-probe/screenshot-version tests, and build."
   },
   "submissionGate": {
     "name": "Submission gate",
     "workflow": ".github/workflows/pr-gate.yml",
-    "runId": 51764376544,
-    "jobId": 160026750973,
-    "url": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/actions/runs/51764376544",
+    "checkRunId": 160072048659,
+    "url": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/runs/160072048659",
+    "startedAt": "2026-12-25T11:33:03Z",
+    "completedAt": "2026-12-25T11:33:03Z",
     "status": "completed",
     "conclusion": "failure",
-    "rawMessage": "https://github.com/JY129279/dsh-context-compression-options — repository is 0.5 days old (needs 1) — nothing to do: this check re-runs by itself and should clear in about 13h. No need to resubmit, push, or close and reopen; the age bar is the only thing failing here."
+    "rawMessage": "repository is 0.5 days old (needs 1) — nothing to do: this check re-runs by itself and should clear in about 11h. No need to resubmit, push, or close and reopen; the age bar is the only thing failing here."
   },
-  "reason": "Only repository age: 0.5 days old; minimum is 1 day. The entry passed the PR check and the gate reported no other failure.",
+  "reason": "Only repository age: 0.5 days old; minimum is 1 day. The corrected v1.3.1 entry passed the PR check; the gate explicitly reports that the age bar is the only failure.",
   "earliestEligibleAtUtc": "2026-12-25T22:26:02Z",
   "earliestEligibleAtAsiaShanghai": "2026-12-26T06:26:02+08:00",
-  "nextStep": "Keep the refreshed branch/PR open. The gate states it re-runs by itself; after the time above recheck PR 26360 or the Re-check gated submissions workflow. Only after merged and indexed may status be called listed."
+  "nextStep": "Keep PR 26360 open. Upstream says no resubmission, extra push, or reopening is needed; it re-runs by itself and should clear after the time above. Recheck PR 26360 and its live checks after that time. Only after the PR is merged and indexed may the status be called listed."
 }

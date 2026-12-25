@@ -1,0 +1,86 @@
+{
+  "schema": "context-compression-options/release-runtime-verification/v1",
+  "observedAt": "2026-12-25T11:37:22.653Z",
+  "release": {
+    "tag": "v1.3.1",
+    "url": "https://github.com/JY129279/dsh-context-compression-options/releases/tag/v1.3.1",
+    "targetCommit": "eb3d71a4c5f25bec9d6dca04cdcf6c7a752a9c1e",
+    "publishedAt": "2026-12-25T11:21:07Z",
+    "draft": false,
+    "prerelease": false,
+    "assetName": "dsh-context-compression-options-1.3.1.tgz",
+    "assetSizeBytes": 140413,
+    "assetSha256": "d9d2795d5049bebdc40730314e227391611948e8ca203cae1b37873e762b4304"
+  },
+  "officialHotUpdate": {
+    "source": "GitHub Releases of JY129279/dsh-context-compression-options",
+    "fromVersion": "1.3.0",
+    "toVersion": "1.3.1",
+    "receiptFile": "DSH_HOME/context-compression-options/updates/state.json",
+    "receiptSchema": "context-compression-options/update-state/v1",
+    "currentVersion": "1.3.1",
+    "status": "updated",
+    "message": "已热更新至 v1.3.1，新版本已接管。",
+    "previousVersion": "1.3.0",
+    "targetVersion": "1.3.1",
+    "lastCheckAt": "2026-12-25T11:22:27.220Z",
+    "updatedAt": "2026-12-25T11:22:58.300Z",
+    "completedAt": "2026-12-25T11:22:58.605Z",
+    "assetName": "dsh-context-compression-options-1.3.1.tgz",
+    "assetSha256": "d9d2795d5049bebdc40730314e227391611948e8ca203cae1b37873e762b4304",
+    "sizeBytes": 140413,
+    "error": null,
+    "recovery": {
+      "strategy": "hmr-file-swap",
+      "cleaned": true
+    },
+    "attemptId": "d2514ef3-d0a4-4a43-830c-dfeb27c29c5f",
+    "processId": 13168
+  },
+  "installedPackage": {
+    "profile": "desktop",
+    "relativePath": "profiles/desktop/node_modules/dsh-context-compression-options",
+    "manifestVersion": "1.3.1",
+    "profileDependencySpec": "https://github.com/JY129279/dsh-context-compression-options/releases/download/v1.3.1/dsh-context-compression-options-1.3.1.tgz",
+    "installedClientSha256": "c98a28e66ad3573b5875e849e04dc8d0982d541b9cc24766500e684b4949644b",
+    "sourceClientSha256": "c98a28e66ad3573b5875e849e04dc8d0982d541b9cc24766500e684b4949644b",
+    "installedClientMatchesReleaseSource": true,
+    "note": "The official Release digest of the tgz, the receipt's asset SHA-256 and the versioned asset digest all equal d9d279…304; the installed client matches the tagged source."
+  },
+  "automatedVerification": {
+    "command": "npm run check",
+    "node": "v26.15.0",
+    "exitCode": 0,
+    "tests": 70,
+    "passed": 70,
+    "failed": 0,
+    "skipped": 0,
+    "browserEvidence": "docs/evidence/mask-opacity-report.json",
+    "browserEvidenceSummary": "Edge headless with a deliberately translucent theme: at default 100% all five grade cards compute to rgb(0, 0, 0) with opacity 1 and opaque light text; at 55% the background is rgba(0, 0, 0, 0.55) while foreground color and opacity stay unchanged; reload keeps 55%, and restore-default returns to opaque black at 100%."
+  },
+  "installedDesktopObservation": {
+    "kind": "direct desktop UI observation after the real official hot update",
+    "surface": "Installed DSH desktop profile running v1.3.1",
+    "observations": [
+      {
+        "step": "default hover",
+        "gradeInspected": "S",
+        "maskOpacityPercent": 100,
+        "result": "Pure-black backdrop is fully opaque; no wallpaper or underlying board shows through; text and outline remain opaque and legible."
+      },
+      {
+        "step": "adjust mask opacity",
+        "gradeInspected": "S",
+        "maskOpacityPercent": 63,
+        "result": "Only the pure-black backdrop becomes translucent; the text and outline remain opaque and legible over the mask."
+      },
+      {
+        "step": "click 恢复默认",
+        "gradeInspected": "S",
+        "maskOpacityPercent": 100,
+        "result": "Backdrop returns to fully opaque pure black; the slider returns to 100%."
+      }
+    ],
+    "scope": "This desktop pass was a visual interaction check on the installed real release. Computed styles for all five grades, the 55% reload round-trip and the invalid-storage fallback are covered separately by the automated report named above."
+  }
+}

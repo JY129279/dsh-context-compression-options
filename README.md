@@ -64,6 +64,8 @@ updateCheckIntervalHours: 6
 
 真实隔离验收：同一 DSH 进程内先由启动检查把已安装的 `v1.1.0` 自动切到测试构建 `v1.1.1`，随后在浏览器点击「检查更新 → 立即热更新」把 `v1.1.1` 切成 `v1.1.2`。HMR 接管后 Host health 与页面榜头均显示新版本、仍为同一标签页且注入的 `window` 标记未丢失（没有整页刷新）；原进程 PID 不变，7 个既有插件状态文件哈希不变，暂存/备份目录无残留。测试构建仅改版本字段，更新源为本机回环 Release 形状，未用假 HMR。原始摘要与实测轨迹见 [hot-update-acceptance-report.json](docs/evidence/hot-update-acceptance-report.json)。定位修复的三个真实滚动时间线见 [locate-regression-report.json](docs/evidence/locate-regression-report.json)。
 
+正式发布渠道实机验收：已安装的 `v1.3.0` 从本项目官方 GitHub Release 更新到 `v1.3.1`，在 `2026-12-25T11:22:58.605Z` 由同一 DSH 进程（PID 13168）确认接管。回执为 `updated`、`hmr-file-swap`、备份已清理；profile 引用指向官方 `v1.3.1` tgz，包摘要与 GitHub 资产一致，已安装 `client.js` 与带标签源码的 SHA-256 同为 `c98a28e6…49644b`。在安装后的桌面界面复查悬停 S 标签：默认 100% 为纯黑不透明；调到 63% 只让背景蒙版变透，文字与描边保持不透明；点「恢复默认」回到纯黑不透明的 100%。回执、哈希与观察范围见 [v1.3.1-runtime-verification.json](docs/evidence/v1.3.1-runtime-verification.json)；五级计算样式、刷新后保留与恢复默认见 [mask-opacity-report.json](docs/evidence/mask-opacity-report.json)。
+
 ## 一次压缩如何发生
 
 1. 自动压力/溢出监听或手动 `/compact` 进入本插件 `PriorityCompactionEngine`。
@@ -125,9 +127,9 @@ npm ci
 npm test
 ```
 
-当前 **70 项自动化测试全部通过**（Node v26.15.0）：包括 S/A/B/C/D 分级、极性与新旧决定、手定/备注/脱敏、真实 DSH 内存服务上的压缩与自动压力入口、预算/完整性门、快照原子写入与篡改拒绝、到期/延期/清理边界、目录迁移回滚、同会话回退/安全副本、定位几何确认、等级悬停的逐条脱敏投影/预算省略/凭据隔离/静态渲染、纯黑蒙版只调背景且文字保持不透明、蒙版偏好的实时同步/持久化/边界与存储异常回退，以及热更新的版本比较、摘要双源校验、恶意归档、错误包身份、HMR 成功、无 HMR 重启降级、失败自动恢复与重启状态区分。
+当前 **70 项自动化测试全部通过**（Node v26.15.0）：包括 S/A/B/C/D 分级、极性与新旧决定、手定/备注/脱敏、真实 DSH 内存服务上的压缩与自动压力入口、预算/完整性门、快照原子写入与篡改拒绝、到期/延期/清理边界、目录迁移回滚、同会话回退/安全副本、定位几何确认、等级悬停的逐条脱敏投影/预算省略/凭据隔离/静态渲染、纯黑蒙版只调背景且文字保持不透明、蒙版偏好的实时同步/持久化/越界夹紧及存储异常回退，以及热更新的版本比较、摘要双源校验、恶意归档、错误包身份、HMR 成功、无 HMR 重启降级、失败自动恢复与重启状态区分。
 
-隔离真实 DSH Web UI 验收材料见 [docs/evidence](docs/evidence) 与 [docs/FEASIBILITY.md](docs/FEASIBILITY.md)：实际 provider 请求、压缩/回退、设置迁移、到期提醒和定位回归均由浏览器自动化驱动，截图位于 `screenshots/`。历史验收截图来自 1.0.x，1.1.0 的榜头新增版本与更新按钮；行为差异以本文件与更新日志为准。
+隔离真实 DSH Web UI 验收材料见 [docs/evidence](docs/evidence) 与 [docs/FEASIBILITY.md](docs/FEASIBILITY.md)：实际 provider 请求、压缩/回退、设置迁移、到期提醒和定位回归均由浏览器自动化驱动，截图位于 `screenshots/`。仓库内的界面截图是 1.0.x 的历史基线，画面不含后来的版本/热更新控件与悬停蒙版滑杆，未冒充 1.3.1 截图；当前版本的界面验收以 [v1.3.1 实机记录](docs/evidence/v1.3.1-runtime-verification.json) 和 [蒙版自动化报告](docs/evidence/mask-opacity-report.json) 为准。
 
 ## 已知边界
 

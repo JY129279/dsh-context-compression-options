@@ -2,6 +2,7 @@
 
 > 验证对象：本机运行的 DeepSeek Harness Desktop，`Runtime.getVersion` 返回 **0.3.0-rc.2**（桌面壳 `dsh-desktop-next` 2.0.28-next 只是分发壳，不作为 DSH 契约版本）。
 > 验证日期：2026-12-25。以下“源码证据”均来自当前安装的 `resources/app.asar/node_modules/@deepseek-ai/*/src`，不是其他仓库或记忆。
+> 范围注记：下文是首次公开版 `v1.0.0` 的可行性实测保留原文，其中“44 项”是当时的基线；它不表示当前版本仍只有这些测试。当前 `v1.3.1` 的 70 项回归、纯黑蒙版和正式 Release 热更新实机验收见 [运行验证记录](evidence/v1.3.1-runtime-verification.json)，使用说明与当前验证状态以 [README](../README.md) 和 [更新文档](UPDATE.md) 为准。
 
 ## 结论：接管层实测 GO；回退层为带边界/降级 PARTIAL，总体如实标为“带边界/降级的 PARTIAL”
 
@@ -50,7 +51,7 @@
 2. **真实 `/compact` 与实际模型调用。** 在临时 `DSH_HOME` 的普通 web profile 中，通过真实 UI 输入 `/compact`，后端记录 `committed`、估计重建卡 621 tokens、被替换范围 720 tokens（为该受控合成会话把测试 profile 的 `rebuildBudgetTokens` 设为 800；产品默认 12000）。随后在 UI 发送新输入，本机回环 Anthropic-Messages 仿真 provider 捕获到实际 `POST /v1/messages`：`messages` 4 条，角色依次 `user, assistant, user, system`。第一条 user 是完整优先级卡，包含 S 逐字原文、手动备注与手动升为 S 的原文；紧随其后是未改写的原生 assistant 尾窗；被脱敏的假密钥形态值不在请求中。并非只检查 `deriveMessages()`：这是 DSH adapter 实际发出的 HTTP 请求体。证据：`docs/evidence/actual-provider-request-summary.json`。
 3. **同会话回退。** 另一份无密钥形态值的受控会话真实执行 `/compact`，冻结可恢复快照；再从 UI 发出一条压缩后的新输入并收到仿真回答。确认警告后回退：同一 session id、标题/cwd 不变，日志追加而非改写；插件先冻结安全副本。再从 UI 发新输入，抓到下一次实际 `/v1/messages`：角色 `user, system`，唯一 user 内容含 `原地回退恢复卡 v1` 与原快照原文、包含回退后的新输入，**不包含**被移出的压缩后输入；同时原始压缩日志中该被移出输入仍存在，日志共有两个 `compaction/start`（`priority-rebuild-v1` → `rollback-restore-v1`）。这证明实际影响下一请求，也证明回退是恢复卡语义、不是原生多角色逐消息还原。
 4. **真实 UI 与设置。** Chromium/Edge 无头驱动真实 DSH 页面：主标签栏三个 tab 为 `对话｜轨迹｜上下文压缩选项`；13 条可信用户输入回填，助手回复/运行时上下文未列；长代码/链接行 `-webkit-line-clamp:2` 且控制列始终可见；展开、手定等级、备注自动保存、稳定 `data-chat-node-key`（`13:input-message<id>`）定位与黑框高亮、返回入口保留展开状态；插件设置页由真实 `plugins.bundle.config` slot 渲染，实测无效路径拒绝并保留原设置，有效路径校验复制迁移 3 份快照、旧副本保留；重启隔离 DSH 后路径/默认保存期/提前提醒小时数仍生效。到期提醒把 2 份已到期 + 1 份即将到期合并显示，逐份清理只删指定快照副本、对其他快照及原始会话目录无影响；到期项由用户显式延期，不静默删除。
-5. **自动化。** `npm test`：44 项全部通过，覆盖分级/否定极性/新旧决定/手额覆盖与恢复/仅可信用户回填/预算冲突/完整性门/真实 DSH 内存服务上的 compactNow、自动压力入口、回退、安全副本恢复、篡改拒绝/快照校验、脱敏/提醒/延期/清理/目录迁移/失败回滚等。
+5. **自动化（首次公开版基线）。** 当次 `npm test`：44 项全部通过，覆盖分级/否定极性/新旧决定/手额覆盖与恢复/仅可信用户回填/预算冲突/完整性门/真实 DSH 内存服务上的 compactNow、自动压力入口、回退、安全副本恢复/篡改拒绝/快照校验、脱敏/提醒/延期/清理/目录迁移/失败回滚等。此后版本新增的回归与当前 70 项结果不由这段历史记录代替。
 
 ## 仍然存在的边界
 

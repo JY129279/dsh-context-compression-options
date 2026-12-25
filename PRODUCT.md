@@ -88,11 +88,20 @@
 - 扩展点正式性：Host 用 `CompactionEngine`、`sessionPersistence`、正式事件；Client 用 `conversation.view`、`shell.overlay`、`plugins.bundle.config`、`ctx.sessions.binding().session.loadThrough`、公开主题 tokens。
 - 安全：路径/ID 校验，快照内容不执行；外部副本/榜单/API 脱敏；含脱敏快照只读；用户备注脱敏；回退/延期/清理是高影响操作需显式用户动作。
 
-## 7. 验收指标（本次发布）
+## 7. 验收指标与当前验证状态
 
-- 自动化 44/44 通过。
+### 7.1 首次公开版 v1.0.0 的可行性验收（历史基线）
+
+- 当时自动化 44/44 通过；后续版本的回归与新增覆盖见 7.2，不用这一历史数字代表当前测试数。
 - 真实隔离 DSH UI 全程：回填 13 条、5 级计数 S4/A4/B3/C1/D1；长行两行折叠且右列常驻；手定/备注即时保存；稳定键定位；真实 `/compact` commit；实际 provider 请求收到重建卡+原生尾窗；脱敏快照只读查看；可恢复快照确认回退、安全副本、回退后实际请求排除被移出输入；设置无效路径保持、迁移成功、重启生效；合并提醒、清理/延期实际动作。
-- 证据与截图随仓库发布；未验证/边界不以推测补齐。
+- 历史证据与截图随仓库保留；未验证/边界不以推测补齐。
+
+### 7.2 当前 v1.3.1 的发布验证
+
+- **自动化：70/70 通过，0 失败、0 跳过。** `npm run check` 同时通过 Host/Client 语法检查；覆盖压缩/回退、快照与提醒、定位、S/A/B/C/D 保留预览（含纯黑蒙版只调背景、文字保持不透明、偏好持久化与异常回退）以及校验热更新与接管时间等。命令与结果见 [v1.3.1 运行验证记录](docs/evidence/v1.3.1-runtime-verification.json)。
+- **浏览器计算样式：** Edge 无头使用带 alpha 的模拟透明主题和真实打包客户端；默认 100% 五级背景均为 `rgb(0, 0, 0)`、卡片 `opacity: 1`、前景保持不透明；55% 时背景为 `rgba(0, 0, 0, 0.55)` 而前景颜色与 `opacity: 1` 不变；刷新保留 55%，恢复默认回到纯黑不透明。原始报告见 [mask-opacity-report.json](docs/evidence/mask-opacity-report.json)。
+- **正式渠道热更新：** 本机 `v1.3.0 → v1.3.1` 从官方 GitHub Release 校验并接管，回执 `status:"updated"`、同一 PID 13168、`hmr-file-swap` 且清理备份；已安装客户端与源码摘要一致。
+- **安装副本界面复查：** 默认 100% 悬停背景为纯黑不透明；63% 时只让背景蒙版变透而文字与描边保持不透明；恢复默认回到 100%。这是实机人工目视/交互记录，与上面的自动化计算样式互补，证据及范围见 [v1.3.1-runtime-verification.json](docs/evidence/v1.3.1-runtime-verification.json)。
 
 ## 8. 成功标准与后续方向
 

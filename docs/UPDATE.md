@@ -20,6 +20,8 @@
 | 最新稳定版入口 | `https://api.github.com/repos/JY129279/dsh-context-compression-options/releases/latest` |
 | 版本化更新包 | `https://github.com/JY129279/dsh-context-compression-options/releases/download/vX.Y.Z/dsh-context-compression-options-X.Y.Z.tgz` |
 | 默认行为 | 启动后检查并在发现更高稳定版时自动安装；默认间隔 6 小时 |
+| 当前正式 Release | [`v1.3.1`](https://github.com/JY129279/dsh-context-compression-options/releases/tag/v1.3.1)，发布于 `2026-12-25T11:21:07Z`，非 draft、非 prerelease；目标源码提交 `eb3d71a` |
+| 本机官方渠道验收 | `v1.3.0 → v1.3.1` 经 HMR 文件替换接管；回执、哈希与实机观察见 [v1.3.1-runtime-verification.json](evidence/v1.3.1-runtime-verification.json) |
 
 自动更新器只接受仓库的官方 Release 资产地址。它不会安装预发布版、同日重新打标签的同版本、较低版本或带构建元数据的版本字符串。
 
@@ -188,11 +190,29 @@ dsh plugin --profile <PROFILE> add <官方版本化 TGZ 路径或 Release URL>
 3. HMR 回滚已确认旧版恢复时，可稍后重试；`restored:false` 或出现 `rollbackError` 时，按 `message` 的备份路径保留现场并手动重装官方发布包。
 4. GitHub API 限流不是包损坏；稍后重试或手动从 Releases 下载安装即可。不要关闭 TLS 验证来绕过网络问题。
 
+### 5.1 v1.3.1 正式发布实机回执
+
+下面不是测试构建或回环更新源，而是已安装的正式版从本项目官方 GitHub Release 更新后的记录。原始状态文件位于 `DSH_HOME/context-compression-options/updates/state.json`，整理后的回执见 [v1.3.1-runtime-verification.json](evidence/v1.3.1-runtime-verification.json)。
+
+| 项目 | 实际值 |
+|---|---|
+| 来源、版本 | 官方 GitHub Release；`previousVersion:"1.3.0"`、`targetVersion:"1.3.1"`、`currentVersion:"1.3.1"` |
+| 结果 | `status:"updated"`；`message:"已热更新至 v1.3.1，新版本已接管。"`；`error:null` |
+| 时间（UTC） | `lastCheckAt:2026-12-25T11:22:27.220Z`；`updatedAt:2026-12-25T11:22:58.300Z`；`completedAt:2026-12-25T11:22:58.605Z` |
+| 运行实例 | `processId:13168`；`attemptId:d2514ef3-d0a4-4a43-830c-dfeb27c29c5f` |
+| 恢复状态 | `recovery.strategy:"hmr-file-swap"`、`recovery.cleaned:true` |
+| 包摘要 | `dsh-context-compression-options-1.3.1.tgz`，140413 字节，SHA-256 `d9d2795d5049bebdc40730314e227391611948e8ca203cae1b37873e762b4304`；回执、GitHub 资产与版本化/最新别名 tgz 一致 |
+| profile 引用 | 更新为 `https://github.com/JY129279/dsh-context-compression-options/releases/download/v1.3.1/dsh-context-compression-options-1.3.1.tgz` |
+| 已安装文件 | `profiles/desktop/node_modules/dsh-context-compression-options` 的清单版本为 `1.3.1`；`client.js` SHA-256 `c98a28e66ad3573b5875e849e04dc8d0982d541b9cc24766500e684b4949644b`，与标签源码相同 |
+| 安装副本界面复查 | 悬停 S 等级标签：默认 100% 背景纯黑不透明；调到 63% 只让背景蒙版变透，文字和描边仍不透明；点「恢复默认」回到纯黑不透明的 100% |
+
+上述桌面复查是安装后真实界面的人工目视与交互记录，只直接检查了 S 等级的代表性外观。五级计算样式、55% 刷新保留/恢复默认及偏好异常回退由 [mask-opacity-report.json](evidence/mask-opacity-report.json) 的自动化报告单独覆盖；`npm run check` 在本次文档更新前复跑为 **70 通过、0 失败、0 跳过**，命令与结果摘要见 [运行验证记录](evidence/v1.3.1-runtime-verification.json)。
+
 ## 6. 历史版本摘要
 
 | 版本 | 发布日（Asia/Shanghai） | 使用者需要知道的变更 |
 |---|---|---|
-| `1.3.1` | 2026-12-25 | 修复悬停标签背景仍透出：滑杆改为调节独立纯黑蒙版的 alpha（20%–100%，默认 100% 纯黑不透明），只影响背景，文字与描边保持不透明；100% 不再受半透明主题底色影响。自动化仍为 70 项通过，并以半透明主题完成真实浏览器验证。 |
+| `1.3.1` | 2026-12-25 | 修复悬停标签背景仍透出：滑杆改为调节独立纯黑蒙版的 alpha（20%–100%，默认 100% 纯黑不透明），只影响背景，文字与描边保持不透明；100% 不再受半透明主题底色影响。自动化仍为 70 项通过，并以半透明主题完成真实浏览器验证；正式渠道 `v1.3.0 → v1.3.1` 也已在同一 DSH 进程热更新并复查实际界面。 |
 | `1.3.0` | 2026-12-25 | 每个等级悬停标签顶部新增「标签不透明度」滑杆（20%–100%，默认 100%）；实时同步所有等级，偏好存于当前浏览器 `localStorage`，可一键恢复默认。只改外观，不改压缩数据。测试增至 70 项。 |
 | `1.2.4` | 2026-12-25 | 修复从旧版接力时沿用上一轮 `completedAt`：旧版写出的 `installing` 即使带旧值，接管新版也以本次接管时钟重写；已是 `updated` 的同进程记录仍保留原值。测试增至 68 项。 |
 | `1.2.3` | 2026-12-25 | 修复连续更新时新一轮状态继承上一轮 `completedAt`：开始检查、下载、安装时清除旧值，由接管的新版写入本次实际完成时间。测试增至 66 项。 |
@@ -222,5 +242,5 @@ dsh plugin --profile <PROFILE> add <官方版本化 TGZ 路径或 Release URL>
 ## 8. API 交叉引用
 
 - 路由、请求/响应字段、同步错误与配置默认值：[docs/API.md](API.md)。
-- 可信证据：[locate-regression-report.json](evidence/locate-regression-report.json)、[hot-update-acceptance-report.json](evidence/hot-update-acceptance-report.json)。
+- 可信证据：[locate-regression-report.json](evidence/locate-regression-report.json)、[hot-update-acceptance-report.json](evidence/hot-update-acceptance-report.json)、[mask-opacity-report.json](evidence/mask-opacity-report.json)、[v1.3.1-runtime-verification.json](evidence/v1.3.1-runtime-verification.json)。
 - 市场提交是另一套流程，其实际状态只以 [dshmarket-submission-status.json](evidence/dshmarket-submission-status.json) 与对应 PR 为准。
