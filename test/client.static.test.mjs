@@ -3,14 +3,15 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { analyzeInputs, effectiveEntry } from '../src/analyzer.js'
-import { buildBoard } from '../src/session-index.js'
+import { buildBoard, rawUserInputs } from '../src/session-index.js'
+import { buildPriorityCard } from '../src/rebuild.js'
 
 let definition
 globalThis.window = { __ModuleLoader__: { load(d) { definition = d } } }
 await import('../client.js')
 const require = createRequire(import.meta.url)
 const client = definition.factory(require)
-const { CSS, Row, NoticeModal, LocatorOverlay, ArchiveView, SettingsPage, UpdateControls, createStore, revealLocatedMessage } = client._internals
+const { CSS, Row, GradeSummary, NoticeModal, LocatorOverlay, ArchiveView, SettingsPage, UpdateControls, createStore, revealLocatedMessage } = client._internals
 
 test('client manifest factory id matches package and registers through formal DSH slots', () => {
   assert.equal(definition.id, 'dsh-context-compression-options')
@@ -45,6 +46,70 @@ test('two-line collapse CSS keeps the body to two lines and right controls alway
   assert.match(CSS, /data-cco-locate-highlight/)
   assert.ok((CSS.match(/var\(--dsw-alias-/g) || []).length > 20, 'styles use DSH theme tokens')
   assert.ok(!/\.cco-root\{[^}]*(background|color):\s*(#|rgb\()/i.test(CSS), 'container and text inherit theme tokens rather than literal colors')
+})
+
+test('grade summary CSS exposes hover/focus retention cards with scrollable content and an animated-free ordinal meter', () => {
+  assert.match(CSS, /\.cco-grade-wrap\{position:relative;display:inline-flex\}/)
+  assert.match(CSS, /\.cco-grade-trigger:hover,\.cco-grade-trigger\[aria-expanded="true"\]\{/)
+  assert.match(CSS, /\.cco-grade-wrap\.open \.cco-grade-pop\{display:block\}/)
+  assert.match(CSS, /\.cco-grade-pop\{[^}]*position:absolute;[^}]*z-index:9400;[^}]*top:100%;left:0;[^}]*width:min\(540px,calc\(100vw - 48px\)\)/)
+  assert.match(CSS, /\.cco-grade-card\{[^}]*max-height:min\(520px,calc\(100vh - 170px\)\);[^}]*overflow:auto;/)
+  assert.match(CSS, /\.cco-ret-meter i\.on\{background:var\(--cco-ret-accent\);border-color:var\(--cco-ret-accent\)\}/)
+  assert.match(CSS, /\.cco-ret-item\.omitted,\.cco-ret-item\.excluded\{[^}]*border-style:dashed/)
+})
+
+test('GradeSummary renders the concrete projected content and degree for every grade without exposing raw secrets', () => {
+  const secret = 'sk-0123456789abcdefghijklmnopqrstuvwxyz'
+  const texts = [
+    `必须原样保留凭证 ${secret}，绝不能外传。`,
+    '请马上检查构建并修复测试，完成后把 release 报告发给我。',
+    '版本 v2.1.0 已通过校验，报告路径 E:\\Work\\release.md。',
+    '仅供背景参考：' + '这是一段没有行动项的样本推导。'.repeat(12),
+    '临时目录里的旧截图和试错过程不用了，忽略这条。',
+  ]
+  const events = texts.map((text, seq) => ({ type: 'user/message', seq, surfaceOp: 'append', time: 1_800_000_000_000 + seq, data: { id: `g${seq}`, role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text }] } }))
+  const board = buildBoard({ sessionId: 'session-ui-preview', events, surfaceNodes: events.map(e => e.seq), state: {}, now: 1_800_000_000_000 })
+  const raw = rawUserInputs(events); const entries = analyzeInputs(raw)
+  const card = buildPriorityCard({ sessionId: board.sessionId, entries, annotations: {}, rawTextById: new Map(raw.map(entry => [entry.id, entry.rawText])), budgetTokens: 6000, now: 1_800_000_000_000, reason: 'projection' })
+  const retention = { available: true, scope: 'next-rebuild', budgetTokens: 6000, ...card.retention, items: card.retention.items.map((item, index) => ({ ...item, rowIndex: index })) }
+  const htmlFor = grade => renderToStaticMarkup(require('react').createElement(GradeSummary, { grade, count: board.counts[grade], retention, rows: board.rows }))
+
+  const s = htmlFor('S')
+  assert.match(s, /class="cco-chip cco-grade-trigger gS"/); assert.match(s, /aria-expanded="false"/); assert.match(s, /aria-controls="cco-grade-pop-S"/); assert.match(s, /aria-label="S 级共 1 条；悬停或聚焦查看实际保留内容与程度"/)
+  assert.ok(s.includes('S 级 · 逐字保留')); assert.ok(s.includes('5/5 档 · 原文级')); assert.ok(s.includes('必须原样保留凭证 [REDACTED:')); assert.ok(!s.includes(secret), 'hover markup never leaks raw credential'); assert.ok(s.includes('S 级重建卡仍直通原始输入')); assert.ok((s.match(/<i class="on">/g) || []).length === 5)
+  const a = htmlFor('A')
+  assert.ok(a.includes('A 级 · 结构化字段 + 摘录')); assert.ok(a.includes('4/5 档 · 结构化级')); assert.match(a, /<strong>1<\/strong> 条写入重建卡/); assert.ok(a.includes('状态：')); assert.ok(a.includes('下一步：')); assert.ok(a.includes('原文摘录：请马上检查构建并修复测试')); assert.ok(a.includes('稳定锚点：session://session-ui-preview/event/1')); assert.ok((a.match(/<i class="on">/g) || []).length === 4)
+  const b = htmlFor('B')
+  assert.ok(b.includes('B 级 · 一句结论 + 锚点')); assert.ok(b.includes('3/5 档 · 结论级')); assert.ok(b.includes('结论：版本 v2.1.0 已通过校验')); assert.ok(b.includes('写入 · 有效结论'))
+  const c = htmlFor('C')
+  assert.ok(c.includes('C 级 · 短线索 + 锚点')); assert.ok(c.includes('2/5 档 · 线索级')); assert.ok(c.includes('线索：仅供背景参考：')); assert.ok(c.includes('写入 · 检索线索'))
+  const d = htmlFor('D')
+  assert.ok(d.includes('D 级 · 0 字符写入重建卡')); assert.ok(d.includes('0/5 档 · 不保留')); assert.match(d, /<strong>0<\/strong> 条写入重建卡/); assert.ok(d.includes('不写入 · 已排除')); assert.ok(d.includes('保留 0 个原文字符')); assert.ok(d.includes('对应原始输入（仅用于识别）：临时目录里的旧截图')); assert.ok((d.match(/<i class="on">/g) || []).length === 0)
+  for (const html of [s, a, b, c, d]) assert.ok(html.includes('已生成的旧重建卡不会随之后手动改级而追溯变化'))
+})
+
+test('GradeSummary distinguishes budget omissions, rolled-back rows, zero-count grades and blocked projections', () => {
+  const base = { seq: 0, queued: false, originalChars: 40, redacted: false, anchor: 'session://session-demo/event/0' }
+  const retention = {
+    available: true, tokens: 500, budgetTokens: 600,
+    items: [
+      { ...base, id: 'b1', grade: 'B', bucket: 'B', included: true, retainedText: '结论：已写入的结论' },
+      { ...base, id: 'b2', seq: 1, grade: 'B', bucket: 'B', included: false, retainedText: '结论：预算不足的候选', anchor: 'session://session-demo/event/1' },
+      { ...base, id: 'b3', seq: 2, grade: 'B', bucket: 'excluded', included: false, retainedText: '', anchor: 'session://session-demo/event/2' },
+      { ...base, id: 'b4', seq: 3, grade: 'B', bucket: 'B-history', included: true, inactive: true, retainedText: '已被输入 x 取代（新值：99），不再生效\n降级结论：旧值', anchor: 'session://session-demo/event/3' },
+    ],
+  }
+  const rows = [{ id: 'b1', text: '已写入的结论' }, { id: 'b2', text: '预算不足的候选' }, { id: 'b3', text: '已回退的原始输入正文' }, { id: 'b4', text: '旧值' }]
+  const html = renderToStaticMarkup(require('react').createElement(GradeSummary, { grade: 'B', count: 4, retention, rows }))
+  assert.match(html, /<strong>2<\/strong> 条写入重建卡/); assert.ok(html.includes('1 条因预算省略')); assert.ok(html.includes('1 条已回退，不参与'))
+  assert.ok(html.includes('结论：已写入的结论')); assert.ok(html.includes('写入 · 有效结论'))
+  assert.ok(html.includes('class="cco-ret-item omitted"')); assert.ok(html.includes('省略 · 预算不足')); assert.ok(html.includes('本次重建不写入这条可选内容：预算不足以容纳它')); assert.ok(!html.includes('预算不足的候选'), 'omitted candidate is not presented as retained text'); assert.ok(html.includes('稳定锚点：session://session-demo/event/1'))
+  assert.ok(html.includes('写入 · 历史降级结论')); assert.ok(html.includes('降级结论：旧值'))
+  assert.ok(html.includes('class="cco-ret-item excluded"')); assert.ok(html.includes('不写入 · 已回退')); assert.ok(html.includes('对应原始输入（仅用于识别）：已回退的原始输入正文')); assert.ok(!html.includes('<pre class="cco-ret-text">已回退的原始输入正文'))
+  const emptyC = renderToStaticMarkup(require('react').createElement(GradeSummary, { grade: 'C', count: 0, retention: { available: true, tokens: 500, budgetTokens: 600, items: retention.items }, rows }))
+  assert.ok(emptyC.includes('当前榜单没有 C 级输入。'))
+  const blocked = renderToStaticMarkup(require('react').createElement(GradeSummary, { grade: 'S', count: 3, retention: { available: false, code: 'BUDGET_CONFLICT', message: 'S + A 需要约 100 tokens，超过重建预算 50。', items: [] }, rows }))
+  assert.ok(blocked.includes('保留程度')); assert.ok(blocked.includes('当前没有可用的重建预览。')); assert.ok(blocked.includes('当前无法重建：S + A 需要约 100 tokens，超过重建预算 50。 此时不会接管或替换原上下文，原上下文保持不变。')); assert.ok(!blocked.includes('<strong>3</strong> 条写入'))
 })
 
 test('collapsed row renders exactly an excerpt zone + grade selector/locate/expand controls; long code and links stay in clamped text', () => {

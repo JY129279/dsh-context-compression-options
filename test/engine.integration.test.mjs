@@ -89,6 +89,12 @@ test('S/A budget conflict and freeze failure preserve original surface and log w
     assert.equal(s.seq, 5); assert.deepEqual(s.snapshotEvents().map(e => JSON.stringify(e)), beforeEvents); assert.deepEqual(s.surface.nodes, beforeNodes); assert.deepEqual(s.deriveMessages().map(m => textOf(m)), beforeMsgs)
     assert.equal(h.engine.store.listSnapshots(s.id).length, 0, 'no external snapshot if gate fails before freezing')
     assert.equal(h.engine.store.getSessionState(s.id).lastEngine.status, 'blocked'); assert.match(h.engine.store.getSessionState(s.id).lastEngine.message, /已拒绝接管/)
+    const board = await h.engine.getBoard(s.id)
+    assert.equal(board.retention.available, false, 'an over-budget projection is reported, not presented as a real card')
+    assert.equal(board.retention.scope, 'next-rebuild'); assert.equal(board.retention.code, 'BUDGET_CONFLICT')
+    assert.equal(board.retention.budgetTokens, 128); assert.deepEqual(board.retention.items, [])
+    assert.match(board.retention.message, /超过重建预算 30|超过重建预算/)
+    assert.equal(board.rows.length, 5, 'projection failure leaves the leaderboard readable')
   } finally { await h.dispose() }
   const h2 = await createHarness({ config: { rebuildBudgetTokens: 700 } })
   try {
@@ -189,6 +195,10 @@ test('in-place rollback gates busy sessions, restores same session identity, fre
     const afterRow = board.rows.find(r => r.id === after.data.id)
     assert.equal(afterRow.contextStatus, 'rolled-back'); assert.equal(afterRow.activeForRebuild, false)
     assert.equal(board.rows[0].activeForRebuild, true)
+    const rolledProjection = await h.engine.getBoard(id)
+    const excludedTail = rolledProjection.retention.items.find(item => item.id === after.data.id)
+    assert.equal(rolledProjection.retention.available, true); assert.equal(excludedTail.bucket, 'excluded'); assert.equal(excludedTail.included, false); assert.equal(excludedTail.retainedText, '')
+    assert.deepEqual(rolledProjection.retention.items.map(item => item.rowIndex), rolledProjection.rows.map((_, index) => index), 'projection follows leaderboard order')
     // Restore the safety copy: this brings back the pre-first-rollback active state (priority card + later input).
     const preview2 = await h.engine.rollbackPreview(id, safety.id)
     assert.equal(preview2.allowed, true)
@@ -200,7 +210,45 @@ test('in-place rollback gates busy sessions, restores same session identity, fre
     const board3 = buildBoard({ sessionId: id, events: s.snapshotEvents(), surfaceNodes: [...s.surface.nodes], state: h.engine.store.getSessionState(id), now: Date.now() })
     assert.equal(board3.rows.find(r => r.id === after.data.id).activeForRebuild, true, 'restoring safety copy reactivates its baseline timeline')
     assert.equal(board3.rows.find(r => r.id === board.rows[0].id).activeForRebuild, true)
+    const projected = await h.engine.getBoard(id)
+    const projectedTail = projected.retention.items.find(item => item.id === after.data.id)
+    assert.equal(projected.retention.available, true); assert.notEqual(projectedTail.bucket, 'excluded'); assert.equal(projectedTail.included, true, 'restoring the safety-copy timeline puts its input back in the next card projection')
     assert.ok(comp.shadowedSeqs.length > 0)
+  } finally { await h.dispose() }
+})
+
+test('board retention projection follows manual overrides in real time and never serializes raw credentials', async () => {
+  const h = await createHarness()
+  try {
+    const s = await h.createSession('session-engine-retention-preview')
+    const secret = 'sk-0123456789abcdefghijklmnopqrstuvwxyz'
+    const first = addUser(s, `必须原样保留凭证 ${secret}，绝不能外传。`)
+    const second = addUser(s, '请马上检查构建并修复测试，完成后把 release 报告发给我。')
+    addUser(s, '版本 v2.1.0 已通过校验，报告路径 E:\\Work\\release.md。')
+    addUser(s, '仅供背景参考：' + '这是一段没有行动项的样本推导。'.repeat(12))
+    addUser(s, '临时目录里的旧截图和试错过程不用了，忽略这条。')
+    const board = await h.engine.getBoard(s.id)
+    assert.equal(board.retention.available, true); assert.equal(board.retention.scope, 'next-rebuild')
+    assert.equal(board.retention.schemaVersion, 1); assert.equal(board.retention.budgetTokens, 700)
+    assert.deepEqual(board.retention.items.map(item => item.grade), ['S', 'A', 'B', 'C', 'D'])
+    assert.deepEqual(board.retention.items.map(item => item.bucket), ['S', 'A', 'B', 'C', 'D'])
+    assert.ok(Number.isInteger(board.retention.tokens) && board.retention.tokens > 0, 'projection exposes its local token estimate')
+    assert.ok(!JSON.stringify(board).includes(secret), 'rows and retention projection are both scrubbed')
+    assert.ok(!JSON.stringify(board.retention).includes('rawText'), 'raw text map is never serialized')
+    const projectedS = board.retention.items[0]
+    assert.equal(projectedS.redacted, true); assert.match(projectedS.retainedText, /\[REDACTED:/); assert.equal(projectedS.included, true)
+
+    // A manual demotion changes what the next rebuild would actually keep; old rows/cards are not rewritten.
+    await h.engine.annotate(s.id, first.data.id, { grade: 'D', note: '手降为不保留' })
+    await h.engine.annotate(s.id, second.data.id, { note: '由用户跟进；不要自动发布' })
+    const after = await h.engine.getBoard(s.id)
+    const demoted = after.retention.items.find(item => item.id === first.data.id)
+    assert.equal(demoted.grade, 'D'); assert.equal(demoted.bucket, 'D'); assert.equal(demoted.included, false); assert.equal(demoted.retainedText, ''); assert.equal(demoted.anchor, `session://${s.id}/event/${first.seq}`)
+    const acted = after.retention.items.find(item => item.id === second.data.id)
+    assert.equal(acted.grade, 'A'); assert.match(acted.retainedText, /用户备注：由用户跟进；不要自动发布/)
+    assert.equal(after.retention.items.filter(item => item.bucket === 'D').length, 2)
+    assert.equal(after.retention.stats.A, 1); assert.equal(after.retention.stats.D, 2)
+    assert.equal(s.snapshotEvents().filter(event => event.type === 'user/message').length, 5, 'projection is read-only for the session log')
   } finally { await h.dispose() }
 })
 

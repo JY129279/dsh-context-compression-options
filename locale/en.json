@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Context compression options",
-    "description": "Rebuilds compacted DSH context from a context-retention priority board: review, grade, annotate and locate trusted user inputs; freeze verified pre-compression snapshots with expiry reminders and a movable directory; semantically roll back within the same session to a restored card (not native per-message restoration). Optional updates from official GitHub Releases are checksum-verified, swapped atomically and hot-loaded by DSH HMR. Day-to-day data stays local; no telemetry.",
+    "description": "Rebuilds compacted DSH context from a context-retention priority board: review, grade, annotate and locate trusted user inputs, and hover a grade in the board header to preview the redacted content that grade would actually retain, including budget omissions and rollback exclusions. Freeze verified pre-compression snapshots with expiry reminders and a movable directory; semantically roll back within the same session to a restored card (not native per-message restoration). Optional updates from official GitHub Releases are checksum-verified, swapped atomically and hot-loaded by DSH HMR. Day-to-day data stays local; no telemetry.",
     "detail": "docs/DETAIL.md"
   }
 }

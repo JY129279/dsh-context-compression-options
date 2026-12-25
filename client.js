@@ -18,6 +18,14 @@ window.__ModuleLoader__.load({
       C: '背景情报 · 移出正文留线索',
       D: '不保留 · 不进重建上下文',
     }
+    // Hover-card wording. "level" is an ordinal tier (not a measured compression ratio).
+    const GRADE_RETENTION = {
+      S: { level: 5, label: '原文级', summary: '逐字保留', detail: '完整原文直通重建卡，不改写、不摘要；这是最高保留程度。' },
+      A: { level: 4, label: '结构化级', summary: '结构化字段 + 摘录', detail: '保留状态、触发条件、下一步、负责人；另附原文摘录最多 1200 字符，超出截短并留下稳定锚点。' },
+      B: { level: 3, label: '结论级', summary: '一句结论 + 锚点', detail: '有效 B 写一句结论（最多 180 字符）、可选备注（最多 400 字符）和稳定锚点；历史 B 只留降级结论（最多 140 字符）和锚点。属可选项，预算不足会省略。' },
+      C: { level: 2, label: '线索级', summary: '短线索 + 锚点', detail: '移出活跃正文，只留最多 72 字符的检索线索和稳定锚点，需要时凭锚点回查原文。属可选项，预算不足会省略。' },
+      D: { level: 0, label: '不保留', summary: '0 字符写入重建卡', detail: '不进入重建上下文，只记录已排除的条数；原始 DSH 会话日志和独立存档不会因此被删除。' },
+    }
 
     const zh = {
       tabTitle: '上下文压缩选项', subtitle: '本地优先 · 按丢失后的损失排序 · 不是模型摘要',
@@ -158,6 +166,46 @@ window.__ModuleLoader__.load({
 .cco-chip.queued{color:var(--dsw-alias-state-warn-primary)}
 .cco-chip.manual{color:var(--dsw-alias-brand-primary)}
 .cco-chip.bad{color:var(--dsw-alias-state-error-primary)}
+.cco-grade-wrap{position:relative;display:inline-flex}
+.cco-grade-trigger{font:inherit;font-size:12px;line-height:1.6;cursor:help;appearance:none;transition:box-shadow .12s ease,filter .12s ease}
+.cco-grade-trigger:hover,.cco-grade-trigger[aria-expanded="true"]{filter:brightness(1.04);box-shadow:0 0 0 2px color-mix(in srgb,currentColor 21%,transparent)}
+.cco-grade-trigger:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+.cco-grade-pop{display:none;position:absolute;z-index:9400;top:100%;left:0;width:min(540px,calc(100vw - 48px));padding-top:8px;box-sizing:border-box;text-align:left;white-space:normal;cursor:auto}
+.cco-grade-wrap.open .cco-grade-pop{display:block}
+.cco-grade-card{--cco-ret-accent:var(--dsw-alias-label-secondary);max-height:min(520px,calc(100vh - 170px));overflow:auto;overscroll-behavior:contain;background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l2);border-radius:12px;padding:14px 15px;box-shadow:0 14px 42px color-mix(in srgb,var(--dsw-alias-label-primary) 17%,transparent);font-size:13px;line-height:1.55;font-weight:400}
+.cco-grade-card.gS{--cco-ret-accent:var(--dsw-alias-state-error-primary)}
+.cco-grade-card.gA{--cco-ret-accent:var(--dsw-alias-brand-primary)}
+.cco-grade-card.gB{--cco-ret-accent:var(--dsw-alias-state-success-primary)}
+.cco-grade-card.gC{--cco-ret-accent:var(--dsw-alias-state-warn-primary)}
+.cco-grade-card.gD{--cco-ret-accent:var(--dsw-alias-label-caption)}
+.cco-ret-head{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-bottom:7px}
+.cco-ret-title{font-weight:650;font-size:14px;color:var(--cco-ret-accent)}
+.cco-ret-total{font-size:11.5px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}
+.cco-ret-degree{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;color:var(--dsw-alias-label-secondary)}
+.cco-ret-meter{display:inline-flex;gap:3px;align-items:center}
+.cco-ret-meter i{display:inline-block;width:15px;height:6px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1);box-sizing:border-box}
+.cco-ret-meter i.on{background:var(--cco-ret-accent);border-color:var(--cco-ret-accent)}
+.cco-ret-level{font-weight:650;color:var(--cco-ret-accent)}
+.cco-ret-desc{margin:5px 0 10px;color:var(--dsw-alias-label-secondary);font-size:12.5px;line-height:1.6}
+.cco-ret-summary{display:flex;align-items:center;gap:5px 10px;flex-wrap:wrap;margin:0 0 9px;padding:6px 9px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2);font-size:12px;color:var(--dsw-alias-label-secondary);font-weight:500}
+.cco-ret-summary strong{color:var(--dsw-alias-label-primary);font-weight:650}
+.cco-ret-warn{color:var(--dsw-alias-state-warn-primary)}
+.cco-ret-list{display:grid;gap:8px}
+.cco-ret-item{min-width:0;border:1px solid var(--dsw-alias-border-l1);border-radius:9px;padding:8px 10px 9px;background:var(--dsw-alias-bg-layer-1)}
+.cco-ret-item.omitted,.cco-ret-item.excluded{border-style:dashed;background:var(--dsw-alias-bg-layer-2)}
+.cco-ret-item-head{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;margin-bottom:5px;font-size:11.5px;color:var(--dsw-alias-label-caption)}
+.cco-ret-item-id{font-weight:600;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}
+.cco-ret-badge{padding:0 6px;border-radius:999px;border:1px solid color-mix(in srgb,var(--cco-ret-accent) 38%,var(--dsw-alias-border-l1));color:var(--cco-ret-accent);background:color-mix(in srgb,var(--cco-ret-accent) 8%,var(--dsw-alias-bg-layer-1));font-size:11px;line-height:1.65;white-space:nowrap}
+.cco-ret-item.omitted .cco-ret-badge,.cco-ret-item.excluded .cco-ret-badge{color:var(--dsw-alias-label-secondary);border-color:var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1)}
+.cco-ret-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;font:inherit;font-size:13px;line-height:1.65;color:var(--dsw-alias-label-primary)}
+.cco-ret-note{margin-top:6px;padding-top:6px;border-top:1px dashed var(--dsw-alias-border-l1);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--dsw-alias-label-secondary);font-size:12px}
+.cco-ret-redact{margin-top:6px;color:var(--dsw-alias-state-warn-primary);font-size:11.5px}
+.cco-ret-empty{color:var(--dsw-alias-label-secondary);font-size:12.5px;line-height:1.6}
+.cco-ret-ident{margin-top:5px;color:var(--dsw-alias-label-caption);font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.cco-ret-anchor{margin-top:4px;color:var(--dsw-alias-label-caption);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;overflow-wrap:anywhere}
+.cco-ret-none{margin:2px 0 0;color:var(--dsw-alias-label-secondary);font-size:12.5px;font-style:italic}
+.cco-ret-foot{margin-top:10px;padding-top:8px;border-top:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-secondary);font-size:11.5px;line-height:1.65}
+.cco-ret-foot.bad{color:var(--dsw-alias-state-error-primary)}
 .cco-subtabs{display:flex;gap:4px;border-bottom:1px solid var(--dsw-alias-border-l1);margin:0 0 14px}
 .cco-subtab{appearance:none;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-weight:550;padding:9px 14px 10px;cursor:pointer;border-radius:8px 8px 0 0}
 .cco-subtab:hover{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2)}
@@ -223,6 +271,150 @@ window.__ModuleLoader__.load({
 @keyframes cco-locate-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--dsw-alias-brand-primary) 0%,transparent)}45%{box-shadow:0 0 0 6px color-mix(in srgb,var(--dsw-alias-brand-primary) 24%,transparent)}}
 @media (max-width:620px){.cco-root{padding:16px 14px 56px}.cco-row-top{grid-template-columns:minmax(0,1fr);gap:8px}.cco-row-controls{justify-content:flex-start;flex-wrap:wrap}.cco-select{min-width:125px}.cco-locator{right:12px;bottom:16px;max-width:calc(100vw - 24px)}}
 `
+
+    function clipPreview(text, max = 140) {
+      const chars = [...String(text ?? '')]
+      return chars.length > max ? `${chars.slice(0, max).join('')}…` : chars.join('')
+    }
+
+    /**
+     * Summary chip with a hover/focus retention card. The card explains both the ordinal
+     * retention level and the concrete text that the next priority rebuild is projected to keep.
+     */
+    function GradeSummary({ grade, count, retention, rows = [] }) {
+      const [open, setOpen] = useState(false)
+      const [offset, setOffset] = useState(null)
+      const timer = useRef(null)
+      const triggerRef = useRef(null)
+      useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
+      const place = useCallback(() => {
+        try {
+          const r = triggerRef.current?.getBoundingClientRect()
+          if (!r || !Number.isFinite(window.innerWidth)) return
+          // Center under the chip, then clamp the whole card inside the viewport. The offset is
+          // relative to the chip wrapper, so it still follows the toolbar at any pane width.
+          const width = Math.min(540, Math.max(0, window.innerWidth - 48))
+          const margin = Math.min(16, Math.max(0, (window.innerWidth - width) / 2))
+          const left = Math.max(margin, Math.min(r.left + r.width / 2 - width / 2, window.innerWidth - margin - width))
+          setOffset(Math.round(left - r.left))
+        } catch {}
+      }, [])
+      const show = useCallback(() => {
+        if (timer.current) { clearTimeout(timer.current); timer.current = null }
+        place()
+        setOpen(true)
+      }, [place])
+      useEffect(() => {
+        if (!open) return undefined
+        window.addEventListener('resize', place)
+        return () => window.removeEventListener('resize', place)
+      }, [open, place])
+      const hideNow = useCallback(() => {
+        if (timer.current) { clearTimeout(timer.current); timer.current = null }
+        setOpen(false)
+      }, [])
+      const hideSoon = useCallback(() => {
+        if (timer.current) clearTimeout(timer.current)
+        timer.current = setTimeout(() => { timer.current = null; setOpen(false) }, 120)
+      }, [])
+
+      const info = GRADE_RETENTION[grade]
+      const available = retention?.available === true && Array.isArray(retention.items)
+      const items = available ? retention.items.filter(item => item.grade === grade) : []
+      const rowsById = new Map(rows.map(row => [row.id, row]))
+      const written = items.filter(item => item.included === true).length
+      const omitted = items.filter(item => ['B', 'B-history', 'C'].includes(item.bucket) && !item.included).length
+      const rolledBack = items.filter(item => item.bucket === 'excluded').length
+      const stateLabel = (item) => {
+        if (item.bucket === 'excluded') return '不写入 · 已回退'
+        if (item.bucket === 'S') return '写入 · 原文逐字'
+        if (item.bucket === 'A') return '写入 · 结构化字段 + 摘录'
+        if (item.bucket === 'B') return item.included ? '写入 · 有效结论' : '省略 · 预算不足'
+        if (item.bucket === 'B-history') return item.included ? '写入 · 历史降级结论' : '省略 · 预算不足'
+        if (item.bucket === 'C') return item.included ? '写入 · 检索线索' : '省略 · 预算不足'
+        return '不写入 · 已排除'
+      }
+      const itemClass = (item) => item.bucket === 'excluded' ? ' excluded' : (!item.included && item.bucket !== 'D' ? ' omitted' : '')
+      const anchorLine = (item) => item.anchor ? h('div', { className: 'cco-ret-anchor' }, `稳定锚点：${item.anchor}`) : null
+      const renderItem = (item) => {
+        const row = rowsById.get(item.id)
+        const index = Number.isInteger(item.rowIndex) && item.rowIndex >= 0 ? item.rowIndex : -1
+        const where = item.queued ? '排队输入' : item.seq !== null && item.seq !== undefined ? `事件 #${item.seq}` : '会话输入'
+        const head = h('div', { className: 'cco-ret-item-head' },
+          h('span', { className: 'cco-ret-item-id' }, `${index >= 0 ? `#${index + 1} · ` : ''}${where}`),
+          h('span', { className: 'cco-ret-badge' }, stateLabel(item)),
+        )
+        if (item.bucket === 'excluded') return h('div', { key: item.id, className: 'cco-ret-item excluded', 'data-cco-retention-item': item.id },
+          head,
+          h('div', { className: 'cco-ret-empty' }, '这条输入已因原地回退退出逻辑时间线，不参与下次重建，也不写入重建卡。'),
+          row?.text ? h('div', { className: 'cco-ret-ident' }, `对应原始输入（仅用于识别）：${clipPreview(row.text, 140)}`) : null,
+        )
+        if (item.bucket === 'D') return h('div', { key: item.id, className: 'cco-ret-item', 'data-cco-retention-item': item.id },
+          head,
+          h('div', { className: 'cco-ret-empty' }, '不写入重建卡，保留 0 个原文字符。原始输入仍在 DSH 原始日志和外置快照中，可凭稳定锚点回查。'),
+          item.identifyText ? h('div', { className: 'cco-ret-ident' }, `对应原始输入（仅用于识别）：${item.identifyText}`) : null,
+          anchorLine(item),
+        )
+        if (!item.included) return h('div', { key: item.id, className: 'cco-ret-item omitted', 'data-cco-retention-item': item.id },
+          head,
+          h('div', { className: 'cco-ret-empty' }, '本次重建不写入这条可选内容：预算不足以容纳它。原文没有被删除，可凭锚点回查。'),
+          anchorLine(item),
+        )
+        return h('div', { key: item.id, className: 'cco-ret-item', 'data-cco-retention-item': item.id },
+          head,
+          h('pre', { className: 'cco-ret-text' }, item.retainedText || '（无正文）'),
+          item.bucket === 'S' && item.note ? h('div', { className: 'cco-ret-note' }, `用户备注（随卡保留，不替换原文）：${item.note}`) : null,
+          item.bucket === 'S' && item.redacted ? h('div', { className: 'cco-ret-redact' }, '界面按脱敏文本显示；S 级重建卡仍直通原始输入，逐字保留。') : null,
+          item.bucket !== 'S' ? anchorLine(item) : null,
+        )
+      }
+      const summaryBits = []
+      if (available) {
+        summaryBits.push(h('span', { key: 'write' }, h('strong', null, grade === 'D' ? 0 : written), ' 条写入重建卡'))
+        if (omitted > 0) summaryBits.push(h('span', { key: 'omit', className: 'cco-ret-warn' }, `${omitted} 条因预算省略`))
+        if (rolledBack > 0) summaryBits.push(h('span', { key: 'rollback' }, `${rolledBack} 条已回退，不参与`))
+      }
+
+      return h('span', {
+        className: `cco-grade-wrap${open ? ' open' : ''}`,
+        onMouseEnter: show, onMouseLeave: hideSoon,
+        onFocus: show,
+        onBlur: (event) => { if (!event.currentTarget.contains(event.relatedTarget)) hideNow() },
+        onKeyDown: (event) => { if (event.key === 'Escape') { event.stopPropagation(); hideNow() } },
+      },
+        h('button', {
+          ref: triggerRef, type: 'button', className: `cco-chip cco-grade-trigger g${grade}`,
+          'aria-expanded': open ? 'true' : 'false', 'aria-controls': `cco-grade-pop-${grade}`,
+          'aria-label': `${grade} 级共 ${count} 条；悬停或聚焦查看实际保留内容与程度`,
+          onClick: show,
+        }, `${grade} ${count}`),
+        h('span', { className: 'cco-grade-pop', style: offset === null ? undefined : { left: `${offset}px` } },
+          h('div', { className: `cco-grade-card g${grade}`, id: `cco-grade-pop-${grade}`, role: 'region', tabIndex: 0, 'aria-label': `${grade} 级保留内容预览` },
+            h('div', { className: 'cco-ret-head' },
+              h('span', { className: 'cco-ret-title' }, `${grade} 级 · ${info.summary}`),
+              h('span', { className: 'cco-ret-total' }, `榜单 ${count} 条`),
+            ),
+            h('div', { className: 'cco-ret-degree' },
+              h('span', null, '保留程度'),
+              h('span', { className: 'cco-ret-meter', 'aria-hidden': 'true' }, [1, 2, 3, 4, 5].map(n => h('i', { key: n, className: n <= info.level ? 'on' : '' }))),
+              h('span', { className: 'cco-ret-level' }, `${info.level}/5 档 · ${info.label}`),
+            ),
+            h('div', { className: 'cco-ret-desc' }, info.detail),
+            available ? h('div', { className: 'cco-ret-summary' }, summaryBits) : null,
+            available && items.length ? h('div', { className: 'cco-ret-list' }, items.map(renderItem))
+              : h('div', { className: 'cco-ret-none' }, available ? `当前榜单没有 ${grade} 级输入。` : '当前没有可用的重建预览。'),
+            available
+              ? h('div', { className: 'cco-ret-foot' }, `按当前榜单和重建预算实时预估：下次重建卡约 ${retention.tokens} / ${retention.budgetTokens} tokens。已生成的旧重建卡不会随之后手动改级而追溯变化。`)
+              : h('div', { className: `cco-ret-foot${retention?.code === 'BUDGET_CONFLICT' || retention?.code === 'INTEGRITY_FAILED' ? ' bad' : ''}` },
+                retention?.message
+                  ? (retention.code === 'BUDGET_CONFLICT' || retention.code === 'INTEGRITY_FAILED'
+                    ? `当前无法重建：${retention.message} 此时不会接管或替换原上下文，原上下文保持不变。`
+                    : `暂时无法生成保留预览：${retention.message}`)
+                  : '尚未读取到保留预览数据；请刷新榜单。'),
+          ),
+        ),
+      )
+    }
 
     function GradeChip({ grade, children }) { return h('span', { className: `cco-chip g${grade}` }, children ?? grade) }
     function Btn({ children, onClick, disabled, kind, title, type = 'button', ...rest }) {
@@ -612,7 +804,7 @@ window.__ModuleLoader__.load({
           tab === 'ranking' ? h(React.Fragment, null,
             h('div', { className: 'cco-toolbar' },
               h('span', { className: 'cco-hint', style: { margin: 0, flex: '1 1 340px' } }, tr('boardNote')),
-              counts ? h('div', { className: 'cco-chips' }, GRADES.map(g => h(GradeChip, { key: g, grade: g }, `${g} ${counts[g]}`))) : null,
+              counts ? h('div', { className: 'cco-chips' }, GRADES.map(g => h(GradeSummary, { key: g, grade: g, count: counts[g], retention: board.retention, rows: board.rows }))) : null,
               h(Btn, { kind: 'sm', onClick: () => { void loadBoard(); void loadSnapshots(); void reloadNotices() } }, tr('refresh')),
             ),
             board?.lastEngine ? h('div', { className: `cco-banner${board.lastEngine.status === 'blocked' || board.lastEngine.status === 'error' ? ' warn' : ''}`, style: { display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' } },
@@ -768,7 +960,7 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots', 'locale', 'sessions'],
       apply,
-      _internals: { zh, en, CSS, View, Row, RowEditor, UpdateControls, ArchiveView, NoticeModal, LocatorOverlay, SettingsPage, api, overlay, reloadNotices, createStore, revealLocatedMessage, messageVisibleInViewport },
+      _internals: { zh, en, CSS, View, Row, RowEditor, GradeSummary, UpdateControls, ArchiveView, NoticeModal, LocatorOverlay, SettingsPage, api, overlay, reloadNotices, createStore, revealLocatedMessage, messageVisibleInViewport },
     }
   },
 })

@@ -37,6 +37,7 @@ export function checkCardIntegrity({ text, S, A, D, budgetTokens }) {
 
 /** Conservative local token estimate used only for the plugin's own card budget (roughly 3 Unicode scalars/token). */
 export function estimateTokens(text) { return Math.ceil([...String(text ?? '')].length / 3) + 4 }
+const charCount = (text) => [...String(text ?? '')].length
 
 /** Readable plain text of one message/content-block array. It does not execute or follow anything. */
 export function renderContent(content) {
@@ -136,6 +137,7 @@ export function buildPriorityCard({ sessionId, entries, annotations = {}, rawTex
   lines.push('这不是模型写的摘要，而是按「丢失后的损失」排序重建的活跃上下文：S 必须逐字保留；A 保留行动状态；B 只留结论+入口；C 仅留检索线索；D 不进入本卡。近期原文窗口与未决工具配对由 DSH surface 保留在本卡之后。')
   lines.push('')
   const sections = { S: [], A: [], B: [], C: [], history: [] }
+  const actions = new Map()
 
   for (const e of S) {
     const block = []
@@ -148,6 +150,7 @@ export function buildPriorityCard({ sessionId, entries, annotations = {}, rawTex
   }
   for (const e of A) {
     const action = deriveAction(e.displayText)
+    actions.set(e.id, action)
     const block = []
     block.push(`### A#${e.seq ?? 'queued'} · 输入 ${e.id} · ${e.effective.source === 'manual' ? '用户手额定为 A' : '自动 A'}`)
     block.push(`- 状态：${action.status}`)
@@ -190,42 +193,107 @@ export function buildPriorityCard({ sessionId, entries, annotations = {}, rawTex
   let text = requiredText
   let used = requiredTokens
   const omitted = []
-  const tryAppend = (prefix, items, sep = '\n') => {
+  const tryAppend = (prefix, items) => {
     const included = []
-    for (const item of items) {
+    for (let index = 0; index < items.length; index++) {
+      const item = items[index]
       const addition = `${prefix}${item}\n`
       const delta = estimateTokens(addition) - 4 // estimateTokens adds a fixed +4 overhead; deltas compare payload only
       if (used + delta > budgetTokens) { omitted.push(item); continue }
       text += addition
       used += Math.max(0, delta)
-      included.push(item)
+      included.push({ index, item })
     }
     return included
   }
-  const activeBOut = []
+  let activeBIncluded = [], historyIncluded = [], cIncluded = []
   if (Bactive.length > 0) {
     text += '\n## B｜可查结论与入口（一句结论 + 原始锚点）\n'
     used = estimateTokens(text)
-    activeBOut.push(...tryAppend('- ', sections.B.map(s => s.slice(2))))
+    activeBIncluded = tryAppend('- ', sections.B.map(s => s.slice(2)))
   } else text += '\n## B｜可查结论与入口\n（无）\n'
   if (Bhistory.length > 0) {
     text += '\n## B历史｜已被取代（不再生效，仅留结论）\n'
     used = estimateTokens(text)
-    tryAppend('- ', sections.history.map(s => s.slice(2)))
+    historyIncluded = tryAppend('- ', sections.history.map(s => s.slice(2)))
   }
   if (C.length > 0) {
     text += '\n## C｜背景情报（已移出活跃正文，仅留检索线索）\n'
     used = estimateTokens(text)
-    tryAppend('- ', sections.C.map(s => s.slice(2)))
+    cIncluded = tryAppend('- ', sections.C.map(s => s.slice(2)))
   }
   if (D.length > 0) text += `\n## D｜不保留\n${D.length} 条临时/过期/失效内容已移出重建上下文；原始 DSH 会话日志和归档不受本插件删除。\n`
-  text += `\n## 统计\nS=${S.length}　A=${A.length}　B有效=${Bactive.length}（写入 ${activeBOut.length}）　B历史=${Bhistory.length}　C=${C.length}　D=${D.length}　预算约 ${used}/${budgetTokens} tokens。\n`
+  text += `\n## 统计\nS=${S.length}　A=${A.length}　B有效=${Bactive.length}（写入 ${activeBIncluded.length}）　B历史=${Bhistory.length}　C=${C.length}　D=${D.length}　预算约 ${used}/${budgetTokens} tokens。\n`
   // Integrity gate: every effective S must occur byte-for-byte, A anchors must exist, D must not be emitted.
   const integrity = checkCardIntegrity({ text, S, A, D, budgetTokens })
   if (!integrity.ok) throw new IntegrityError('重建卡完整性检查失败，未替换原上下文。', integrity)
+  // Safe, per-entry projection of the card just built. It powers read-only hover previews:
+  // it never contains raw (unredacted) input, and it is not part of the model-facing card.
+  const activeBIds = new Set(activeBIncluded.map(({ index }) => Bactive[index].id))
+  const historyIds = new Set(historyIncluded.map(({ index }) => Bhistory[index].id))
+  const cIds = new Set(cIncluded.map(({ index }) => C[index].id))
+  const items = all.map((e) => {
+    const grade = e.effective.grade
+    const common = {
+      id: e.id, seq: e.seq ?? null, queued: Boolean(e.queued), grade,
+      originalChars: charCount(e.displayText), redacted: e.sensitive === true,
+      anchor: anchor(sessionId, e),
+    }
+    if (grade === 'S') return {
+      ...common, bucket: 'S', included: true, retainedOriginalChars: charCount(e.displayText),
+      retainedText: e.displayText || '（无正文）', note: e.effective.note || '',
+    }
+    if (grade === 'A') {
+      const action = actions.get(e.id)
+      const excerpt = clip(e.displayText, 1200)
+      const fields = [`状态：${action.status}`, `触发条件：${action.trigger}`, `下一步：${action.next}`, `负责人：${action.owner}`]
+      if (e.effective.note) fields.push(`用户备注：${e.effective.note}`)
+      fields.push(`原文摘录：${excerpt}`)
+      return {
+        ...common, bucket: 'A', included: true, retainedOriginalChars: Math.min(charCount(e.displayText), 1200),
+        retainedText: fields.join('\n'), note: e.effective.note || '', action,
+      }
+    }
+    if (grade === 'B' && e.effective.historical) {
+      const sup = e.effective.supersededBy
+      const supBy = sup?.id ?? sup?.seq ?? '?'
+      const change = sup?.cancelled ? '（取消）' : sup?.value ? `（新值：${sup.value}）` : ''
+      const conclusion = oneLine(e.displayText, 140)
+      return {
+        ...common, bucket: 'B-history', included: historyIds.has(e.id), inactive: true,
+        supersededBy: sup ? { id: sup.id ?? null, seq: sup.seq ?? null, cancelled: sup.cancelled === true, value: sup.value ?? null } : null,
+        retainedOriginalChars: Math.min(charCount(e.displayText), 140),
+        retainedText: [`已被输入 ${supBy} 取代${change}，不再生效`, `降级结论：${conclusion}`].join('\n'),
+      }
+    }
+    if (grade === 'B') {
+      const conclusion = oneLine(e.displayText, 180)
+      const lines = [`结论：${conclusion}`]
+      if (e.effective.note) lines.push(`备注：${clip(e.effective.note, 400)}`)
+      return {
+        ...common, bucket: 'B', included: activeBIds.has(e.id),
+        retainedOriginalChars: Math.min(charCount(e.displayText), 180), retainedText: lines.join('\n'), note: e.effective.note || '',
+      }
+    }
+    if (grade === 'C') return {
+      ...common, bucket: 'C', included: cIds.has(e.id),
+      retainedOriginalChars: Math.min(charCount(e.displayText), 72), retainedText: `线索：${oneLine(e.displayText, 72)}`,
+    }
+    return {
+      ...common, bucket: 'D', included: false, retainedOriginalChars: 0,
+      retainedText: '', identifyText: oneLine(e.displayText, 120),
+    }
+  })
+  const retention = {
+    schemaVersion: 1, items,
+    omitted: { B: Bactive.length - activeBIncluded.length, Bhistory: Bhistory.length - historyIncluded.length, C: C.length - cIncluded.length },
+    stats: { S: S.length, A: A.length, B: Bactive.length, Bwritten: activeBIncluded.length, Bhistory: Bhistory.length, BhistoryWritten: historyIncluded.length, C: C.length, Cwritten: cIncluded.length, D: D.length },
+    tokens: estimateTokens(text),
+  }
   return {
-    text, tokens: estimateTokens(text), requiredTokens, stats: { S: S.length, A: A.length, B: Bactive.length, Bwritten: activeBOut.length, Bhistory: Bhistory.length, C: C.length, D: D.length, omittedOptional: omitted.length },
-    omitted: { B: Bactive.length - activeBOut.length },
+    text, tokens: estimateTokens(text), requiredTokens, retention,
+    stats: { S: S.length, A: A.length, B: Bactive.length, Bwritten: activeBIncluded.length, Bhistory: Bhistory.length, C: C.length, D: D.length, omittedOptional: omitted.length },
+    omitted: { B: Bactive.length - activeBIncluded.length },
     integrity,
   }
 }

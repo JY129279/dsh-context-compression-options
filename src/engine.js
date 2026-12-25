@@ -192,10 +192,46 @@ export default class PriorityCompactionEngine extends CompactionEngine {
     const { events, surfaceNodes } = await this.readSessionEvents(sessionId)
     const state = this.store.getSessionState(sessionId)
     const { buildBoard } = await import('./session-index.js')
-    const board = buildBoard({ sessionId, events, surfaceNodes, state, now: this.store.now() })
+    const now = this.store.now()
+    const board = buildBoard({ sessionId, events, surfaceNodes, state, now })
+    // Project what the next rebuild would retain with the current grades and budget, using the
+    // exact card renderer. Only the scrubbed preview fragments cross the HTTP boundary; raw text
+    // stays inside this method and is discarded after the deterministic projection.
+    let retention
+    try {
+      const raw = rawUserInputs(events)
+      const active = analyzeInputs(raw).filter(entry => isLogicallyActive(entry, state))
+      const activeIds = new Set(active.map(entry => entry.id))
+      const order = new Map(board.rows.map((row, index) => [row.id, index]))
+      const card = buildPriorityCard({
+        sessionId, entries: active, annotations: state.annotations,
+        rawTextById: new Map(raw.map(entry => [entry.id, entry.rawText])),
+        budgetTokens: this.store.config.rebuildBudgetTokens, now, reason: 'projection',
+      })
+      const items = card.retention.items.map(item => ({ ...item, rowIndex: order.get(item.id) ?? -1 }))
+      for (const row of board.rows) {
+        if (activeIds.has(row.id)) continue
+        items.push({
+          id: row.id, seq: row.seq ?? null, queued: Boolean(row.queued), grade: row.effective.grade,
+          bucket: 'excluded', included: false, reason: 'rolled-back', rowIndex: order.get(row.id),
+          originalChars: [...row.text].length, retainedOriginalChars: 0, redacted: row.sensitive === true, retainedText: '',
+        })
+      }
+      items.sort((a, b) => a.rowIndex - b.rowIndex)
+      retention = { available: true, scope: 'next-rebuild', budgetTokens: this.store.config.rebuildBudgetTokens, ...card.retention, items }
+    } catch (error) {
+      const known = error instanceof BudgetConflictError || error instanceof IntegrityError
+      retention = {
+        available: false, scope: 'next-rebuild', budgetTokens: this.store.config.rebuildBudgetTokens,
+        code: error?.code ?? 'PREVIEW_FAILED',
+        message: known ? errorMessage(error) : '生成保留预览时出现内部错误；不影响榜单读取与原始上下文。',
+        items: [],
+      }
+    }
     // Never expose the unredacted rawText map over HTTP; rows and analyzer proposals are already scrubbed.
     return {
       ...board,
+      retention,
       rows: board.rows.map(row => ({
         ...row,
         id: row.id, seq: row.seq, time: row.time, text: row.text, lines: row.lines, attachments: row.attachments,

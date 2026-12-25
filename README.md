@@ -1,7 +1,7 @@
 # 上下文压缩选项
 
 > 给 DeepSeek Harness（DSH）一张可检查、可纠正、可存档的**上下文保留优先级榜**。
-> 适用并实测于 DSH **0.3.0-rc.2** · 当前版本 **1.1.0** · MIT · [更新日志](CHANGELOG.md)
+> 适用并实测于 DSH **0.3.0-rc.2** · 当前版本 **1.2.0** · MIT · [更新日志](CHANGELOG.md) · [更新与发布文档](docs/UPDATE.md) · [接口文档](docs/API.md)
 
 对话变长后，DSH 会压缩旧上下文。这个插件让你在压缩前决定**什么绝不能丢、什么只需留结论和入口、什么可以丢掉**：它接管压缩后端，把按优先级重建的卡片真正送入下一次模型请求，并在替换前把原文存成独立的校验快照。
 
@@ -15,6 +15,7 @@
 |---|---|
 | **会话内优先级榜** | 在会话顶部新增「上下文压缩选项」页签。只列可信用户的输入（要求、追问、纠正、排队消息、附件引用），一行一条、正文最多两行；右侧常驻等级选择、定位、展开。 |
 | **S / A / B / C / D** | S 硬约束原文逐字保留；A 当前行动留状态/触发/下一步；B 可查产物留结论与原始锚点；C 背景只留线索；D 不进重建上下文。自动初判纯本地、无需额外模型；手定等级和备注优先，可随时恢复自动。 |
+| **等级悬停预览** | 鼠标移到（或用键盘聚焦）榜头任一 `S/A/B/C/D` 计数，即弹出该级的保留程度档位、实际规则和逐条保留内容：S 原文、A 的结构化字段与摘录、B 的结论、C 的线索、D 的零写入；同时标出预算不足而省略、已回退不参与和保留预览被预算阻止。内容来自与真实重建卡相同的渲染器，界面预览始终脱敏。 |
 | **新旧决定** | 能识别明确的新值或取消，把被取代的旧决定降为历史 B，避免过期端口、路径、版本继续冒充当前状态。 |
 | **精确定位** | 点「定位」切回对话，分页加载后按稳定消息键找到原输入，向 DSH 对话滚动容器发送阅读意图并直接定位；**只有实际矩形进入可视区才报告成功**并高亮。 |
 | **压缩前存档** | 真正替换前先冻结当前活跃原文、用户条目、标注与恢复状态，写独立 JSON。带版本、序号、时间、SHA-256、大小与到期时间；密钥形态值脱敏，含脱敏副本只读不可回退。 |
@@ -58,6 +59,8 @@ updateCheckIntervalHours: 6
 **边界**：真正的进程内热更新需要 DSH HMR；源码 checkout 目录不会被就地覆盖，无 HMR 时只能装好待重启。它更新的是已安装的本插件包，不升级 DSH 本体，也不会替其它插件做热更新。GitHub 请求失败、限流、摘要冲突、包激活失败均保留或恢复可用旧版，并在榜头显示原因。Node 24+ 会把系统受信根并入默认 CA 集以兼容受管机器的 TLS 检查，不会关闭证书验证。
 
 热更新只访问官方 GitHub Release；不发送会话、标注或快照。不需要更新时可设 `hotUpdate: false`，插件不再主动发起版本检查。
+
+完整的状态机、各校验环节、失败恢复和发布新版本清单见 [docs/UPDATE.md](docs/UPDATE.md)。
 
 真实隔离验收：同一 DSH 进程内先由启动检查把已安装的 `v1.1.0` 自动切到测试构建 `v1.1.1`，随后在浏览器点击「检查更新 → 立即热更新」把 `v1.1.1` 切成 `v1.1.2`。HMR 接管后 Host health 与页面榜头均显示新版本、仍为同一标签页且注入的 `window` 标记未丢失（没有整页刷新）；原进程 PID 不变，7 个既有插件状态文件哈希不变，暂存/备份目录无残留。测试构建仅改版本字段，更新源为本机回环 Release 形状，未用假 HMR。原始摘要与实测轨迹见 [hot-update-acceptance-report.json](docs/evidence/hot-update-acceptance-report.json)。定位修复的三个真实滚动时间线见 [locate-regression-report.json](docs/evidence/locate-regression-report.json)。
 
@@ -122,7 +125,7 @@ npm ci
 npm test
 ```
 
-当前 **58 项自动化测试全部通过**（Node v26.15.0）：包括 S/A/B/C/D 分级、极性与新旧决定、手定/备注/脱敏、真实 DSH 内存服务上的压缩与自动压力入口、预算/完整性门、快照原子写入与篡改拒绝、到期/延期/清理边界、目录迁移回滚、同会话回退/安全副本、定位几何确认，以及热更新的版本比较、摘要双源校验、恶意归档、错误包身份、HMR 成功、无 HMR 重启降级、失败自动恢复与重启状态区分。
+当前 **63 项自动化测试全部通过**（Node v26.15.0）：包括 S/A/B/C/D 分级、极性与新旧决定、手定/备注/脱敏、真实 DSH 内存服务上的压缩与自动压力入口、预算/完整性门、快照原子写入与篡改拒绝、到期/延期/清理边界、目录迁移回滚、同会话回退/安全副本、定位几何确认、等级悬停的逐条脱敏投影/预算省略/凭据隔离/静态渲染，以及热更新的版本比较、摘要双源校验、恶意归档、错误包身份、HMR 成功、无 HMR 重启降级、失败自动恢复与重启状态区分。
 
 隔离真实 DSH Web UI 验收材料见 [docs/evidence](docs/evidence) 与 [docs/FEASIBILITY.md](docs/FEASIBILITY.md)：实际 provider 请求、压缩/回退、设置迁移、到期提醒和定位回归均由浏览器自动化驱动，截图位于 `screenshots/`。历史验收截图来自 1.0.x，1.1.0 的榜头新增版本与更新按钮；行为差异以本文件与更新日志为准。
 
@@ -137,7 +140,7 @@ npm test
 
 ## 许可与发布
 
-MIT，见 [LICENSE](LICENSE)。产品定位见 [PRODUCT.md](PRODUCT.md)，详细变更见 [CHANGELOG.md](CHANGELOG.md)，源码依据与边界见 [docs/FEASIBILITY.md](docs/FEASIBILITY.md)。
+MIT，见 [LICENSE](LICENSE)。产品定位见 [PRODUCT.md](PRODUCT.md)，详细变更见 [CHANGELOG.md](CHANGELOG.md)，更新/排错与发布清单见 [docs/UPDATE.md](docs/UPDATE.md)，HTTP、配置、状态及内部模块接口见 [docs/API.md](docs/API.md)，源码依据与边界见 [docs/FEASIBILITY.md](docs/FEASIBILITY.md)。
 
 - GitHub Releases 提供版本化 tgz、稳定别名 `dsh-context-compression-options-latest.tgz`、`SHA256SUMS.txt` 与 `release-manifest.json`，也是热更新的唯一官方来源。
 - dshmarket 收录通过 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/26360) 的目录 PR 完成。上游对新仓库有创建满 1 天的硬门槛；**PR 未合并/未索引前不能称作已上架**，实际状态见 [docs/evidence/dshmarket-submission-status.json](docs/evidence/dshmarket-submission-status.json) 与 PR 页面。

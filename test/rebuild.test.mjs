@@ -56,8 +56,39 @@ test('optional B entries are omitted before mandatory S/A; omission is reported,
   assert.deepEqual(tight.integrity.checks, { sVerbatim: true, aAnchored: true, dExcluded: true, withinBudget: true })
   assert.ok(tight.omitted.B > 0)
   assert.equal(tight.stats.Bwritten + tight.omitted.B, tight.stats.B)
+  const projectedB = tight.retention.items.filter(item => item.bucket === 'B')
+  assert.equal(projectedB.length, tight.stats.B)
+  assert.equal(projectedB.filter(item => item.included).length, tight.stats.Bwritten)
+  assert.equal(projectedB.filter(item => !item.included).length, tight.omitted.B)
+  assert.equal(tight.retention.omitted.B, tight.omitted.B)
   assert.ok(tight.text.includes('必须保留这个硬约束。'))
   assert.ok(tight.tokens <= baseline.requiredTokens + 15 + 32)
+})
+
+test('retention projection reports the concrete scrubbed fragments and actual budget status, never raw secrets', () => {
+  const secret = 'sk-0123456789abcdefghijklmnopqrstuvwxyz'
+  const S = `必须原样保留凭证 ${secret}，绝不能外传。`
+  const A = '请马上检查构建并修复测试，完成后把 release 报告发给我。'
+  const B = '版本 v2.1.0 已通过校验，报告路径 E:\\Work\\release.md。'
+  const C = '仅供背景参考：' + '这是一段没有行动项的样本推导。'.repeat(12)
+  const D = '临时目录里的旧截图和试错过程不用了，忽略这条。'
+  const { card } = make([['s', S], ['a', A], ['b', B], ['c', C], ['d', D]], { a: { grade: 'A', note: '负责人：用户自己；请勿自动发布。' } })
+  const byGrade = Object.fromEntries(card.retention.items.map(item => [item.grade, item]))
+  assert.deepEqual(Object.keys(byGrade), ['S', 'A', 'B', 'C', 'D'], 'projection keeps original input order')
+  assert.equal(byGrade.S.bucket, 'S'); assert.equal(byGrade.S.included, true); assert.equal(byGrade.S.redacted, true)
+  assert.ok(!byGrade.S.retainedText.includes(secret), 'hover data never exposes the raw S secret')
+  assert.match(byGrade.S.retainedText, /必须原样保留凭证 \[REDACTED:.*\]，绝不能外传。/)
+  assert.equal(byGrade.S.retainedOriginalChars, [...byGrade.S.retainedText].length)
+  assert.ok(card.text.includes(secret), 'the real rebuild card still keeps the raw S input verbatim')
+  assert.equal(byGrade.A.bucket, 'A'); assert.equal(byGrade.A.included, true)
+  assert.match(byGrade.A.retainedText, /^状态：/); assert.match(byGrade.A.retainedText, /触发条件：/); assert.match(byGrade.A.retainedText, /下一步：/); assert.match(byGrade.A.retainedText, /负责人：助手/); assert.match(byGrade.A.retainedText, /用户备注：负责人：用户自己；请勿自动发布。/); assert.match(byGrade.A.retainedText, /原文摘录：请马上检查构建/)
+  assert.match(byGrade.A.action.owner, /^助手/); assert.equal(byGrade.A.anchor, 'session://session-unit-card/event/1')
+  assert.equal(byGrade.B.bucket, 'B'); assert.equal(byGrade.B.included, true); assert.match(byGrade.B.retainedText, /^结论：版本 v2\.1\.0/); assert.equal(byGrade.B.anchor, 'session://session-unit-card/event/2')
+  assert.equal(byGrade.C.bucket, 'C'); assert.equal(byGrade.C.included, true); assert.match(byGrade.C.retainedText, /^线索：仅供背景参考：/); assert.ok([...byGrade.C.retainedText].length < [...C].length)
+  assert.equal(byGrade.D.bucket, 'D'); assert.equal(byGrade.D.included, false); assert.equal(byGrade.D.retainedText, ''); assert.equal(byGrade.D.retainedOriginalChars, 0); assert.match(byGrade.D.identifyText, /^临时目录里的旧截图/)
+  assert.deepEqual(card.retention.stats, { S: 1, A: 1, B: 1, Bwritten: 1, Bhistory: 0, BhistoryWritten: 0, C: 1, Cwritten: 1, D: 1 })
+  assert.deepEqual(card.retention.omitted, { B: 0, Bhistory: 0, C: 0 })
+  for (const item of card.retention.items) assert.ok(!JSON.stringify(item).includes(secret), `${item.grade} preview is scrubbed`)
 })
 
 test('manual grades override automatic grades for card reconstruction; notes are included', () => {
@@ -82,6 +113,11 @@ test('superseded old decision appears only as historical B and is marked inactiv
   assert.match(card.text, /B历史#0 · 已被输入 new 取代（新值：9090），不再生效/)
   assert.match(card.text, /A#1[\s\S]*端口改为 9090，请测试。/)
   assert.match(card.text, /B历史=1/)
+  const old = card.retention.items.find(item => item.id === 'old')
+  assert.equal(old.bucket, 'B-history'); assert.equal(old.inactive, true); assert.equal(old.included, true); assert.equal(old.grade, 'B')
+  assert.match(old.retainedText, /^已被输入 new 取代（新值：9090），不再生效\n降级结论：端口定为 8080。/)
+  assert.deepEqual(old.supersededBy, { id: 'new', seq: 1, cancelled: false, value: '9090' })
+  assert.equal(card.retention.omitted.Bhistory, 0)
 })
 
 test('integrity gate rejects a card that would lose an effective S item', () => {
