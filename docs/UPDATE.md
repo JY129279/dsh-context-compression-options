@@ -1,6 +1,6 @@
 # 更新与发布文档
 
-本文对应「上下文压缩选项」**v1.2.3**，说明两件不同但相关的事：
+本文对应「上下文压缩选项」**v1.2.4**，说明两件不同但相关的事：
 
 1. **使用者如何更新已安装的插件**：自动检查、手动检查、热更新、无 HMR 时重启生效，以及失败后的恢复。
 2. **维护者发布下一个版本时必须满足的契约**：版本号、Release 资产、校验清单、归档内容和回归验证。
@@ -11,7 +11,7 @@
 
 ## 1. 版本状态
 
-| 项目 | v1.2.3 的值 |
+| 项目 | v1.2.4 的值 |
 |---|---|
 | 包名 | `dsh-context-compression-options` |
 | 插件运行时 | DSH `0.3.0-rc.2`（`engines.dsh: ^0.3.0-rc.2`，仅该版本实测） |
@@ -120,7 +120,7 @@ dsh plugin --profile <PROFILE> add <官方版本化 TGZ 路径或 Release URL>
 3. 若 profile 的 `package.json` 的 `dependencies` 原本就有本包，把它的值改为本次官方版本化 tgz URL；原文件文本保存在内存用于失败回滚。
 4. 在 `hmr.runExclusive(...)` 中调用 `hmr.reconcileProfile([])`。DSH 的陈旧模块替换负责停止旧 fiber 并加载新 Host/Client。
 5. 旧实例每 75 ms 读取更新状态，最多 40 次（约 3 秒），寻找同一 `attemptId`、状态 `updated`、版本为新版的记录。**旧实例不写这个成功终态，也不因 HMR 调用返回就宣布成功。**
-6. 真正接管的是新版本构造过程：它看到持久化的 `installing`、目标版本等于自己的 `currentVersion`、记录里的 `processId` 等于当前进程，才把状态写为 `updated`，更新 `completedAt`、清空错误并触发备份清理。旧实例观察到该记录后返回成功。
+6. 真正接管的是新版本构造过程：它看到持久化的 `installing`、目标版本等于自己的 `currentVersion`、记录里的 `processId` 等于当前进程，才把状态写为 `updated`，以本次接管的时钟写入 `completedAt`、清空错误并触发备份清理。`installing` 是旧实例写的，从 `v1.2.2` 及更早版本升级时其中可能还带着上一轮的 `completedAt`；接管方一律不继承它。已是 `updated` 的同进程记录再次被读取时才保留原完成时间。旧实例观察到该记录后返回成功。
 7. 若替换/激活失败或等待确认超时：再次读取状态，已确认新版接管则绝不回滚；否则删除失败的新目录、把备份改回正式目录、恢复原 profile 清单文本，再次请求 HMR 载回旧版，并把结果写成带 `recovery.restored` 的 `failed`。若恢复本身失败，消息会保留备份线索并要求从官方 Release 手动重装旧版。
 
 没有 `hmr` 的安装路径由官方管理器返回结果后立即写 `restart-required`。这里的 `accepted/applied` 只指官方安装器接收，不代表新版本已在旧进程运行。
@@ -144,7 +144,7 @@ dsh plugin --profile <PROFILE> add <官方版本化 TGZ 路径或 Release URL>
 
 新进程构造 `HotUpdater` 时读取 `state.json` 并按当前运行版本校正：
 
-- 当前版本等于持久化目标版本、记录为 `installing`/`updated`/`restart-required`，且 `processId` 等于当前进程：视为刚完成热接管，写 `updated` 并清理已确认的备份。
+- 当前版本等于持久化目标版本、记录为 `installing`/`updated`/`restart-required`，且 `processId` 等于当前进程：视为刚完成热接管，写 `updated` 并清理已确认的备份。若原状态为 `installing`，`completedAt` 必须重写为本次接管时间，即使旧实例留下了非空值；若原状态已是 `updated`，保留其中已有的完成时间。
 - 当前版本等于目标版本但进程号不同：这是重启后运行新版；归为 `idle`，显示当前版本，清理备份。
 - 当前版本仍低于目标版本且上次为 `installing`：归为 `failed`，错误码 `UPDATE_INTERRUPTED`；不把未完成安装谎报为成功。
 - 上次落在 `checking`/`downloading`：归为 `idle`，提示可重新检查。
@@ -192,6 +192,7 @@ dsh plugin --profile <PROFILE> add <官方版本化 TGZ 路径或 Release URL>
 
 | 版本 | 发布日（Asia/Shanghai） | 使用者需要知道的变更 |
 |---|---|---|
+| `1.2.4` | 2026-12-25 | 修复从旧版接力时沿用上一轮 `completedAt`：旧版写出的 `installing` 即使带旧值，接管新版也以本次接管时钟重写；已是 `updated` 的同进程记录仍保留原值。测试增至 68 项。 |
 | `1.2.3` | 2026-12-25 | 修复连续更新时新一轮状态继承上一轮 `completedAt`：开始检查、下载、安装时清除旧值，由接管的新版写入本次实际完成时间。测试增至 66 项。 |
 | `1.2.2` | 2026-12-25 | 修复浅色主题下主按钮白底白字、看起来空白：主按钮改为显式高对比蓝底白字，覆盖立即热更新、到期延期、定位失败返回等入口。测试增至 65 项，含实际对比度回归。 |
 | `1.2.1` | 2026-12-25 | 修复更新检查结果横幅显示空框：实际渲染成功或失败消息，榜单与存档子页均可见；保留悬停保留预览。测试增至 64 项。 |

@@ -111,7 +111,7 @@ test('stable semantic version comparison rejects down/partial/prerelease version
   assert.equal(isNewerVersion('1.3.0', PLUGIN_VERSION), true)
   assert.equal(isNewerVersion(PLUGIN_VERSION, '1.3.0'), false)
   assert.equal(isNewerVersion('garbage', '1.1.0'), false)
-  assert.equal(PLUGIN_VERSION, '1.2.3')
+  assert.equal(PLUGIN_VERSION, '1.2.4')
 })
 
 test('checksum parser and tarball inspection validate package identity and reject unsafe archives', () => {
@@ -290,6 +290,46 @@ test('a later hot update clears the previous completion time and records its own
     assert.equal(seen.targetVersion, '1.3.0')
     assert.equal(seen.completedAt, new Date(takeoverAt).toISOString())
     assert.equal(JSON.parse(fs.readFileSync(path.join(ws.updatesDirectory, 'state.json'), 'utf8')).completedAt, new Date(takeoverAt).toISOString())
+  } finally { ws.cleanup() }
+})
+
+test('takeover ignores a stale completion time carried in the installing record written by an older release', async () => {
+  const ws = workspace()
+  try {
+    const oldCompletedAt = '2026-12-25T10:24:21.276Z'
+    const takeoverAt = Date.parse('2026-12-25T10:33:02.270Z')
+    fs.mkdirSync(ws.updatesDirectory, { recursive: true })
+    // Exact shape produced by v1.2.2 while handing off to v1.2.4: the old generation wrote
+    // `installing`, but had no reason to erase its own previous completion timestamp.
+    fs.writeFileSync(path.join(ws.updatesDirectory, 'state.json'), JSON.stringify({
+      schema: UPDATE_SCHEMA, currentVersion: '1.2.2', status: 'installing', completedAt: oldCompletedAt,
+      previousVersion: '1.2.2', targetVersion: PLUGIN_VERSION, processId: process.pid,
+      available: false, error: null, recovery: { strategy: 'hmr-file-swap', backupPath: path.join(ws.root, 'absent-backup') },
+    }))
+    const next = updaterFor(ws, async () => { throw new Error('takeover must not touch the network') }, { clock: () => takeoverAt })
+    assert.equal(next.snapshot().status, 'updated')
+    assert.equal(next.snapshot().currentVersion, PLUGIN_VERSION)
+    assert.equal(next.snapshot().previousVersion, '1.2.2')
+    assert.equal(next.snapshot().completedAt, new Date(takeoverAt).toISOString())
+    assert.notEqual(next.snapshot().completedAt, oldCompletedAt)
+    assert.equal(JSON.parse(fs.readFileSync(path.join(ws.updatesDirectory, 'state.json'), 'utf8')).completedAt, new Date(takeoverAt).toISOString())
+  } finally { ws.cleanup() }
+})
+
+test('a completed record observed again in the same process keeps its original takeover time', () => {
+  const ws = workspace()
+  try {
+    const completedAt = '2026-12-25T10:33:02.270Z'
+    const later = Date.parse('2026-12-25T10:34:00.000Z')
+    fs.mkdirSync(ws.updatesDirectory, { recursive: true })
+    fs.writeFileSync(path.join(ws.updatesDirectory, 'state.json'), JSON.stringify({
+      schema: UPDATE_SCHEMA, currentVersion: PLUGIN_VERSION, status: 'updated', completedAt,
+      previousVersion: '1.2.3', targetVersion: PLUGIN_VERSION, processId: process.pid,
+      available: false, error: null, recovery: null,
+    }))
+    const observedAgain = updaterFor(ws, async () => { throw new Error('restore must not touch the network') }, { clock: () => later })
+    assert.equal(observedAgain.snapshot().status, 'updated')
+    assert.equal(observedAgain.snapshot().completedAt, completedAt)
   } finally { ws.cleanup() }
 })
 

@@ -279,7 +279,11 @@ export class HotUpdater {
         state.status = 'updated'
         state.previousVersion = state.previousVersion ?? saved.previousVersion ?? null
         state.message = state.previousVersion ? `已热更新至 v${this.currentVersion}，新版本已接管。` : `当前运行 v${this.currentVersion}。`
-        state.completedAt = saved.completedAt ?? this.nowIso()
+        // `installing` is written by the OLD generation before HMR swaps the files. Older
+        // releases (through v1.2.2) carried their previous completedAt into that record, so a
+        // non-null value there belongs to an earlier update, not to this takeover. Only the
+        // generation which actually starts on the new files may stamp this completion.
+        state.completedAt = saved.status === 'installing' ? this.nowIso() : (saved.completedAt ?? this.nowIso())
         state.available = false
         state.error = null
         this.#cleanupSwapBackup(saved.recovery)
