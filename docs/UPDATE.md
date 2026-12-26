@@ -1,6 +1,6 @@
 # 更新与发布文档
 
-本文对应「上下文压缩选项」**v1.3.1**，说明两件不同但相关的事：
+本文对应「上下文压缩选项」**v1.3.2**，说明两件不同但相关的事：
 
 1. **使用者如何更新已安装的插件**：自动检查、手动检查、热更新、无 HMR 时重启生效，以及失败后的恢复。
 2. **维护者发布下一个版本时必须满足的契约**：版本号、Release 资产、校验清单、归档内容和回归验证。
@@ -11,7 +11,7 @@
 
 ## 1. 版本状态
 
-| 项目 | v1.3.1 的值 |
+| 项目 | v1.3.2 的值 |
 |---|---|
 | 包名 | `dsh-context-compression-options` |
 | 插件运行时 | DSH `0.3.0-rc.2`（`engines.dsh: ^0.3.0-rc.2`，仅该版本实测） |
@@ -19,9 +19,9 @@
 | 官方更新仓库 | `JY129279/dsh-context-compression-options` |
 | 最新稳定版入口 | `https://api.github.com/repos/JY129279/dsh-context-compression-options/releases/latest` |
 | 版本化更新包 | `https://github.com/JY129279/dsh-context-compression-options/releases/download/vX.Y.Z/dsh-context-compression-options-X.Y.Z.tgz` |
-| 默认行为 | 启动后检查并在发现更高稳定版时自动安装；默认间隔 6 小时 |
-| 当前正式 Release | [`v1.3.1`](https://github.com/JY129279/dsh-context-compression-options/releases/tag/v1.3.1)，发布于 `2026-12-25T11:21:07Z`，非 draft、非 prerelease；目标源码提交 `eb3d71a` |
-| 本机官方渠道验收 | `v1.3.0 → v1.3.1` 经 HMR 文件替换接管；回执、哈希与实机观察见 [v1.3.1-runtime-verification.json](evidence/v1.3.1-runtime-verification.json) |
+| 默认更新行为 | `hotUpdate:false`、`autoInstallUpdate:false`：不后台检查、不自动安装；显式开启检查后间隔 6 小时，安装仍需确认。v1.3.1 及更早版本保留各自当时行为 |
+| 当前正式 Release | [`v1.3.2`](https://github.com/JY129279/dsh-context-compression-options/releases/tag/v1.3.2)，非 draft、非 prerelease；发布状态以 GitHub `releases/latest` 为准 |
+| 历史官方渠道验收 | `v1.3.0 → v1.3.1` 经 HMR 文件替换接管；回执、哈希与实机观察见 [v1.3.1-runtime-verification.json](evidence/v1.3.1-runtime-verification.json)。该记录不代表 v1.3.2 已真机验收 |
 
 自动更新器只接受仓库的官方 Release 资产地址。它不会安装预发布版、同日重新打标签的同版本、较低版本或带构建元数据的版本字符串。
 
@@ -41,14 +41,14 @@
 
 ### 2.2 自动检查
 
-`hotUpdate` 默认 `true`。启用时：
+`hotUpdate` 与 `autoInstallUpdate` 默认都为 `false`，更新是显式选择加入。只有 `hotUpdate` 显式为 `true` 时才启用后台检查：
 
 - Host 启动后约 **4.5 秒 + 0–1.2 秒随机抖动**进行首次后台检查。
 - 此后每 `updateCheckIntervalHours` 小时触发一次后台检查；合法范围 1–168，缺省或非数值回退为 6。
 - 后台检查遵守 `lastCheckAt` 节流，不会在间隔内反复请求 GitHub。
-- `autoInstallUpdate` 默认 `true`：后台检查发现较新版本且候选包校验通过后，自动排队安装。
-- `autoInstallUpdate: false`：仍可后台检查并显示可更新，只有用户明确点安装才排队。
-- `hotUpdate: false`：不启动后台定时器，不主动检查或自动安装；用户仍可通过页面/接口手动检查并明确安装。
+- `autoInstallUpdate: false`（默认）：后台检查可以提示发现新版本，但只有用户明确点「立即热更新」才排队安装。
+- `autoInstallUpdate: true`：只有在 `hotUpdate: true` 的后台检查已发现较新版本且候选包校验通过后，才自动排队安装；这是显式选择的自动更新。
+- `hotUpdate: false`（默认）：不启动后台定时器，不主动检查或自动安装；不会因为升级插件而悄悄改变默认。启用后用户仍可通过页面/接口手动检查并确认安装。
 
 自动检查失败只更新状态与日志，不打断会话，也不会删除当前版本。
 
@@ -190,7 +190,7 @@ dsh plugin --profile <PROFILE> add <官方版本化 TGZ 路径或 Release URL>
 3. HMR 回滚已确认旧版恢复时，可稍后重试；`restored:false` 或出现 `rollbackError` 时，按 `message` 的备份路径保留现场并手动重装官方发布包。
 4. GitHub API 限流不是包损坏；稍后重试或手动从 Releases 下载安装即可。不要关闭 TLS 验证来绕过网络问题。
 
-### 5.1 v1.3.1 正式发布实机回执
+### 5.1 v1.3.1 历史实机回执
 
 下面不是测试构建或回环更新源，而是已安装的正式版从本项目官方 GitHub Release 更新后的记录。原始状态文件位于 `DSH_HOME/context-compression-options/updates/state.json`，整理后的回执见 [v1.3.1-runtime-verification.json](evidence/v1.3.1-runtime-verification.json)。
 
@@ -212,7 +212,7 @@ dsh plugin --profile <PROFILE> add <官方版本化 TGZ 路径或 Release URL>
 
 | 版本 | 发布日（Asia/Shanghai） | 使用者需要知道的变更 |
 |---|---|---|
-| `1.3.1` | 2026-12-25 | 修复悬停标签背景仍透出：滑杆改为调节独立纯黑蒙版的 alpha（20%–100%，默认 100% 纯黑不透明），只影响背景，文字与描边保持不透明；100% 不再受半透明主题底色影响。自动化仍为 70 项通过，并以半透明主题完成真实浏览器验证；正式渠道 `v1.3.0 → v1.3.1` 也已在同一 DSH 进程热更新并复查实际界面。 |
+| `1.3.1` | 2026-12-25 | 修复悬停预览卡背景仍透出：滑杆改为调节独立纯黑蒙版的 alpha（20%–100%，默认 100% 纯黑不透明），只影响背景，文字与描边保持不透明；100% 不再受半透明主题底色影响。自动化仍为 70 项通过，并以半透明主题完成真实浏览器验证；正式渠道 `v1.3.0 → v1.3.1` 也已在同一 DSH 进程热更新并复查实际界面。 |
 | `1.3.0` | 2026-12-25 | 每个等级悬停标签顶部新增「标签不透明度」滑杆（20%–100%，默认 100%）；实时同步所有等级，偏好存于当前浏览器 `localStorage`，可一键恢复默认。只改外观，不改压缩数据。测试增至 70 项。 |
 | `1.2.4` | 2026-12-25 | 修复从旧版接力时沿用上一轮 `completedAt`：旧版写出的 `installing` 即使带旧值，接管新版也以本次接管时钟重写；已是 `updated` 的同进程记录仍保留原值。测试增至 68 项。 |
 | `1.2.3` | 2026-12-25 | 修复连续更新时新一轮状态继承上一轮 `completedAt`：开始检查、下载、安装时清除旧值，由接管的新版写入本次实际完成时间。测试增至 66 项。 |

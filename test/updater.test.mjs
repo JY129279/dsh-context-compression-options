@@ -115,7 +115,21 @@ test('stable semantic version comparison rejects down/partial/prerelease version
   assert.equal(isNewerVersion(NEXT_VERSION, PLUGIN_VERSION), true)
   assert.equal(isNewerVersion(PLUGIN_VERSION, NEXT_VERSION), false)
   assert.equal(isNewerVersion('garbage', '1.1.0'), false)
-  assert.equal(PLUGIN_VERSION, '1.3.1')
+    assert.equal(PLUGIN_VERSION, '1.3.2')
+})
+
+test('automatic update checking and installation are both opt-in defaults', () => {
+  const ws = workspace()
+  try {
+    const off = new HotUpdater({ updatesDirectory: ws.updatesDirectory, currentVersion: PLUGIN_VERSION })
+    assert.equal(off.snapshot().enabled, false)
+    assert.equal(off.snapshot().autoInstall, false)
+    const checkOnly = new HotUpdater({ updatesDirectory: ws.updatesDirectory, currentVersion: PLUGIN_VERSION, enabled: true })
+    assert.equal(checkOnly.snapshot().enabled, true)
+    assert.equal(checkOnly.snapshot().autoInstall, false, 'checking alone must not opt into automatic installation')
+    const explicit = new HotUpdater({ updatesDirectory: ws.updatesDirectory, currentVersion: PLUGIN_VERSION, enabled: true, autoInstall: true })
+    assert.equal(explicit.snapshot().autoInstall, true)
+  } finally { ws.cleanup() }
 })
 
 test('checksum parser and tarball inspection validate package identity and reject unsafe archives', () => {

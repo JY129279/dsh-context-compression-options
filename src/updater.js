@@ -214,7 +214,7 @@ function resultSummary(result) {
 export class HotUpdater {
   constructor({
     updatesDirectory, currentVersion = '0.0.0', packageName = UPDATE_PACKAGE_NAME,
-    enabled = false, autoInstall = true, intervalHours = 6, initialDelayMs = 4500,
+    enabled = false, autoInstall = false, intervalHours = 6, initialDelayMs = 4500,
     managerProvider = () => null, hmrProvider = () => null,
     fetchImpl = globalThis.fetch?.bind(globalThis), clock = () => Date.now(),
     releaseApiUrl = UPDATE_API_URL, downloadBase = UPDATE_DOWNLOAD_BASE,
@@ -227,7 +227,7 @@ export class HotUpdater {
     this.currentVersion = currentVersion
     this.packageName = packageName
     this.enabled = enabled === true
-    this.autoInstall = autoInstall !== false
+    this.autoInstall = autoInstall === true
     this.intervalHours = Number.isFinite(Number(intervalHours)) ? Math.min(168, Math.max(1, Number(intervalHours))) : 6
     this.initialDelayMs = Math.max(0, Number(initialDelayMs) || 0)
     this.managerProvider = managerProvider

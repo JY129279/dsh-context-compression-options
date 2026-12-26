@@ -1,6 +1,6 @@
 # 接口文档
 
-适用版本：**上下文压缩选项 v1.3.1**（DSH `0.3.0-rc.2`）。本文先定义浏览器端与 Host 插件之间实际使用的 HTTP 接口，再列出配置、更新状态和仅供维护者使用的内部模块边界。
+适用版本：**上下文压缩选项 v1.3.2**（DSH `0.3.0-rc.2`）。本文先定义浏览器端与 Host 插件之间实际使用的 HTTP 接口，再列出配置、更新状态和仅供维护者使用的内部模块边界。
 
 更新策略、制品校验和恢复流程另见 [更新与发布文档](UPDATE.md)。
 
@@ -62,8 +62,8 @@
 | `autoThresholdTokens` | `120000` | 自动 `pressure` 阈值，整数 256–10,000,000 |
 | `rebuildBudgetTokens` | `12000` | 重建卡预算，整数 128–2,000,000；必需内容超预算拒绝接管 |
 | `recentTailTokens` | `6000` | 近期原文尾窗预算，整数 0–2,000,000；0 仅保留最后一个平衡尾节点 |
-| `hotUpdate` | `true` | 仅显式 `false` 关闭后台检查与自动安装；手动检查仍可运行 |
-| `autoInstallUpdate` | `true` | 仅显式 `false` 关闭后台检查后的自动入队安装 |
+| `hotUpdate` | `false` | 只有显式 `true` 才启用后台检查与热更新；关闭时接口仍可手动检查，但不会自行访问更新源 |
+| `autoInstallUpdate` | `false` | 只有显式 `true` 才在后台检查并校验后自动入队安装；默认只提示，安装由用户确认 |
 | `updateCheckIntervalHours` | `6` | 后台检查间隔，数值限制 1–168，非数值回退 6 |
 
 `store.config` 中保留规范化后的压缩/重建阈值；设置页的 `settings.json` 另存当前快照目录、默认保存天数与提前提醒小时数。修改默认保存天数/提前提醒不追溯修改既有快照的 `expiresAt`，也不重写旧状态。
@@ -103,7 +103,7 @@
   "ok": true,
   "plugin": "dsh-context-compression-options",
   "title": "上下文压缩选项",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "activeBackend": true,
   "startedAt": 1790000000000
 }
@@ -173,7 +173,7 @@
 | `scope` | string | 固定为 `next-rebuild` |
 | `schemaVersion` | number | 投影结构版本，当前为 `1` |
 | `budgetTokens` | number | 本次投影使用的插件重建预算（归一化后的配置值） |
-| `tokens` | number | 预计重建卡的本地保守估算，与引擎的 `estimatedCardTokens` 不同：后者可能使用 DSH token meter |
+| `tokens` | number | 按同一 `estimate(text)` 估算出的下一张重建卡（含页脚）token 数；引擎注入 DSH `tokenMeter.estimateMessage()`，无该能力时退到保守离线估算。它是预算估算，不等于供应商实际计费；`state.lastEngine.estimatedCardTokens` 是提交时对实际 checkpoint 消息的独立观测 |
 | `stats` | object | `{S,A,B,Bwritten,Bhistory,BhistoryWritten,C,Cwritten,D}`。`B` 是有效 B 数，历史 B 另计；`Bwritten`/`BhistoryWritten`/`Cwritten` 是预算内实际尝试写入的条数；S/A 必需且不在此省略 |
 | `omitted` | object | `{B,Bhistory,C}`：因预算不足省略的可选条数；与 `stats` 的写入数相加等于对应候选数 |
 | `items[]` | array | 与 `board.rows` 等长、同序的逐条投影 |
@@ -187,13 +187,13 @@
 | `grade` | string | 当前生效等级 `S/A/B/C/D` |
 | `bucket` | string | 实际处理桶：`S`、`A`、`B`、`B-history`、`C`、`D` 或 `excluded`（已回退不参与） |
 | `included` | boolean | 预计是否写入重建卡。S/A 为真；B/B-history/C 仅在预算容纳时为真；D 与 `excluded` 恒为假 |
-| `retainedText` | string | 安全预览文本，反映真实渲染结果：S 是脱敏后的完整直通原文；A 是 `状态/触发条件/下一步/负责人/可选用户备注/原文摘录` 字段；B 是 `结论：…` 及可选 `备注：…`；B-history 是取代说明与 `降级结论：…`；C 是 `线索：…`；D/`excluded` 为空串。A/B/C 的锚点另见 `anchor`，不要把它当成 `retainedText` 已含锚点 |
-| `anchor` | string | 稳定来源锚点 `session://<sessionId>/event/<seq>` 或排队输入 `/queued/<id>`；`excluded` 项不带锚点 |
+| `retainedText` | string | 脱敏的预估文本，不保证模型实际所见；反映重建渲染器：S 是脱敏后的完整直通原文；A 是保留内容说明、可选用户备注和最多 1200 字符的原文摘录（不推断状态/触发条件/下一步/负责人）；B 是 `结论：…` 及可选 `备注：…`；B-history 是取代说明与 `降级结论：…`；C 是 `线索：…`；D/`excluded` 为空串。A/B/C 的归档标记另见 `anchor` |
+| `anchor` | string | 归档位置 `session://<sessionId>/event/<seq>` 或排队输入 `/queued/<id>`，供插件回查原始日志；模型不能直接解引用。`excluded` 项不带归档位置 |
 | `originalChars` | number | `rows[].text`（已脱敏显示文本）的 Unicode 字符数，不是未脱敏原文长度 |
 | `retainedOriginalChars` | number | 原文侧保留额度：S 为完整脱敏文本长度；A 为 `min(originalChars,1200)`；有效 B 为 `min(originalChars,180)`；历史 B 为 `min(originalChars,140)`；C 为 `min(originalChars,72)`；D/excluded 为 `0`。B/C 会压缩空白或折叠代码块，所以它是保留额度而非逐字符对齐的摘要长度 |
 | `redacted` | boolean | 该行是否检测到并脱敏了密钥形态值；所有预览字段都只来自脱敏文本 |
 | `note` | string | S/A/B 的有效手定备注（无则空串）；A/B 的备注也出现在 `retainedText`，S 的备注独立展示、不替换原文 |
-| `action` | object | 仅 A 有：`{status,trigger,next,owner}`，与真实重建卡使用同一派生函数 |
+| `action` | — | 1.3.2 起不再返回自动推断字段；调用方应以 `retainedText`、`note` 与用户明确写的备注为准 |
 | `inactive` / `supersededBy` | boolean / object\|null | 仅 B-history：恒为 `true`；取代者 `{id,seq,cancelled,value}`。旧决定只作降级结论，不再生效 |
 | `identifyText` | string | 仅 D 有：已脱敏并压成单行的短识别摘录，**只帮助定位被排除的输入，不写入重建卡** |
 | `reason` | string | 仅 `excluded` 有：当前为 `rolled-back`，表示因最近回退退出逻辑时间线 |
@@ -254,7 +254,7 @@ UI 映射：`S=5/5 原文级`、`A=4/5 结构化级`、`B=3/5 结论级`、`C=2/
     "lastRollback": null,
     "engine": {
       "name": "dsh-context-compression-options",
-  "version": "1.3.1",
+  "version": "1.3.2",
       "activeBackend": true,
       "autoCompaction": true,
       "autoThresholdTokens": 120000,
@@ -542,7 +542,7 @@ UI 映射：`S=5/5 原文级`、`A=4/5 结构化级`、`B=3/5 结论级`、`C=2/
     "rootDirectory": "C:\\Users\\demo\\.dsh\\context-compression-options",
     "indexFile": "C:\\Users\\demo\\.dsh\\context-compression-options\\index.json",
     "defaultDirectory": "C:\\Users\\demo\\.dsh\\context-compression-options\\snapshots",
-    "pluginVersion": "1.3.1"
+  "pluginVersion": "1.3.2"
   }
 }
 ```
@@ -633,17 +633,17 @@ UI 映射：`S=5/5 原文级`、`A=4/5 结构化级`、`B=3/5 结论级`、`C=2/
   "ok": true,
   "update": {
     "schema": "context-compression-options/update-state/v1",
-    "currentVersion": "1.3.1",
+  "currentVersion": "1.3.2",
     "status": "up-to-date",
-    "message": "已是最新版本 v1.3.1。",
-    "latestVersion": "1.3.1",
+  "message": "已是最新版本 v1.3.2。",
+  "latestVersion": "1.3.2",
     "available": false,
     "previousVersion": null,
     "targetVersion": null,
     "lastCheckAt": "2026-12-25T00:00:00.000Z",
     "completedAt": null,
     "updatedAt": "2026-12-25T00:00:01.000Z",
-    "releaseUrl": "https://github.com/JY129279/dsh-context-compression-options/releases/tag/v1.3.1",
+  "releaseUrl": "https://github.com/JY129279/dsh-context-compression-options/releases/tag/v1.3.2",
     "assetName": null,
     "sha256": null,
     "sizeBytes": null,
@@ -764,7 +764,7 @@ UI 映射：`S=5/5 原文级`、`A=4/5 结构化级`、`B=3/5 结论级`、`C=2/
 - 只读属性：`version`（运行版本）、`snapshotDirectory`、`store`（`ContextStore`）、`updater`（`HotUpdater`）、`startedAt`。
 - 自动监听仅在 `autoCompaction !== false` 时注册：`agent/pre-step` 尝试 `pressure`；`agent/request-error` 仅在上下文窗口超限、未取消且该 Agent 未达到一次重试预算时尝试 `context-overflow`，提交产生新 surface 后返回 `{kind:'retry'}`；`agent/status` idle 与新的 assistant 消息清理重试记录。失败保留原上下文并写插件状态。
 
-`buildPriorityCard(...)` 的返回值另含 `retention:{schemaVersion,items,omitted,stats,tokens}`，是同一张待写卡的脱敏逐条投影；`getBoard` 在其上补充 `available:true`、`scope:"next-rebuild"`、`budgetTokens` 和 `rowIndex`。投影构建失败时 `getBoard` 仍返回榜单，只把 `retention.available` 置为 `false`；S/A 必需内容、预算校验、模型可见重建卡文本与提交结果均不以预览为替代。`PriorityCompactionEngine.getBoard` 是只读控制面，不获取压缩锁，也不改变 `lastEngine`。
+`buildPriorityCard(...)` 的返回值另含 `retention:{schemaVersion,items,omitted,stats,tokens}`，是同一张待写卡的脱敏逐条投影；`getBoard` 在其上补充 `available:true`、`scope:"next-rebuild"`、`budgetTokens` 和 `rowIndex`。引擎给 `buildPriorityCard` 注入 `estimate`（优先调用 Host `tokenMeter.estimateMessage()`）；它同时决定 S/A 必需项是否冲突、逐条 B/C 是否入选、必需页脚与最终完整性门。投影构建失败时 `getBoard` 仍返回榜单，只把 `retention.available` 置为 `false`；S/A 必需内容、预算校验、模型可见重建卡文本与提交结果均不以预览为替代。`PriorityCompactionEngine.getBoard` 是只读控制面，不获取压缩锁，也不改变 `lastEngine`。
 
 一次成功接管的 `compaction/summary` 元数据含 `provider:"dsh-context-compression-options"`、`model:"priority-rebuild-v1"`（回退为 `rollback-restore-v1`）、`shadowedRange`、`shadowedSeqs`、`shadowedTokenCount`。提交是四条连续的 DSH 会话事件：生命周期开始、摘要、带 `surfaceOp.replace` 的 `user/message`、生命周期结束；回退同理。预算冲突 `BudgetConflictError` / `BUDGET_CONFLICT`、完整性失败 `IntegrityError` / `INTEGRITY_FAILED` 在替换前阻止提交。`NO_USEFUL_SHRINK` 表示重建卡估算不比被替换范围小，保留原上下文。
 

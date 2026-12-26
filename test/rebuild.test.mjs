@@ -4,14 +4,14 @@ import { analyzeInputs } from '../src/analyzer.js'
 import { BudgetConflictError, IntegrityError, buildPriorityCard, buildRollbackCard, checkCardIntegrity, estimateTokens } from '../src/rebuild.js'
 
 const raw = (id, seq, text) => ({ id, seq, time: 1_800_000_000_000 + seq, rawText: text })
-function make(rows, annotations = {}, budgetTokens = 6000) {
+function make(rows, annotations = {}, budgetTokens = 6000, estimate = undefined) {
   const raws = rows.map(([id, text], seq) => raw(id, seq, text))
   const entries = analyzeInputs(raws)
-  const card = buildPriorityCard({ sessionId: 'session-unit-card', entries, annotations, rawTextById: new Map(raws.map(r => [r.id, r.rawText])), budgetTokens, now: 1_800_000_000_000, reason: 'manual' })
+  const card = buildPriorityCard({ sessionId: 'session-unit-card', entries, annotations, rawTextById: new Map(raws.map(r => [r.id, r.rawText])), budgetTokens, now: 1_800_000_000_000, reason: 'manual', estimate })
   return { card, entries }
 }
 
-test('priority card reconstructs S verbatim, structures A, gives B conclusion+anchor, C clue only, D omitted', () => {
+test('priority card reconstructs S verbatim, keeps A excerpt and note without inferred fields, gives B conclusion and archive location, C clue only, D omitted', () => {
   const S = '你必须保留 E:\\Work\\dsh-generic-workflow，绝不能修改、删除或重写它！'
   const A = '请马上检查构建并修复测试，完成后把 release 报告发给我。'
   const B = '版本 v2.1.0 已通过校验，报告路径 E:\\Work\\release.md。'
@@ -21,8 +21,11 @@ test('priority card reconstructs S verbatim, structures A, gives B conclusion+an
   assert.match(card.text, /上下文保留优先级重建卡 v1/)
   assert.ok(card.text.includes(S), 'S 原句必须原样成为子串，包括全角标点与否定词')
   assert.match(card.text, /## S｜必须留下[\s\S]*你必须保留 E:\\Work\\dsh-generic-workflow/)
-  assert.match(card.text, /### A#1[\s\S]*?状态：[^\n]+[\s\S]*?触发条件：[^\n]+[\s\S]*?下一步：[^\n]+[\s\S]*?负责人：[^\n]+/)
-  assert.match(card.text, /- B#2 · 结论：.*版本 v2\.1\.0.*锚点：session:\/\/session-unit-card\/event\/2/)
+  assert.match(card.text, /### A#1[\s\S]*?保留内容：当前行动原文摘录与用户备注[\s\S]*?原文摘录（最多 1200 字符，供核对；归档位置 session:\/\/session-unit-card\/event\/1）：请马上检查构建并修复测试/)
+  assert.ok(!card.text.includes('负责人：助手'), 'A must not be assigned an inferred owner')
+  assert.ok(!/^\- (?:状态|触发条件|下一步|负责人)：/m.test(card.text), 'A must not invent status/trigger/next step/owner bullets')
+  assert.match(card.text, /- B#2 · 结论：.*版本 v2\.1\.0.*归档位置：session:\/\/session-unit-card\/event\/2/)
+  assert.ok(card.text.includes('归档位置是插件回到原始会话日志的标记，模型不能直接打开'))
   assert.match(card.text, /## C｜背景情报（已移出活跃正文，仅留检索线索）[\s\S]*?- C#3 · 线索：/)
   assert.ok(!card.text.includes(D), 'D 原文不得进入重建卡')
   assert.match(card.text, /D=1/)
@@ -62,7 +65,28 @@ test('optional B entries are omitted before mandatory S/A; omission is reported,
   assert.equal(projectedB.filter(item => !item.included).length, tight.omitted.B)
   assert.equal(tight.retention.omitted.B, tight.omitted.B)
   assert.ok(tight.text.includes('必须保留这个硬约束。'))
-  assert.ok(tight.tokens <= baseline.requiredTokens + 15 + 32)
+  assert.ok(tight.tokens <= baseline.requiredTokens + 15)
+})
+
+test('the injected token estimator drives optional admission, reported tokens, and the final integrity gate', () => {
+  const rows = [['s', '必须保留这个硬约束。'], ['a', '请马上测试并提交结果。']]
+  for (let i = 0; i < 40; i++) rows.push([`b${i}`, `结论 ${i}：产物路径 E:\\Work\\artifact-${i}.md，版本 v1.${i} 已完成校验。`])
+  // Deliberately different from the offline heuristic: one "token" per emitted character.
+  // Card construction must ask this estimator, not silently substitute estimateTokens().
+  const meter = text => [...String(text)].length
+  const baseline = make(rows, {}, 50_000, meter).card
+  assert.equal(baseline.tokens, meter(baseline.text))
+  assert.ok(baseline.tokens > estimateTokens(baseline.text), 'fixture estimator produces a different count from the offline fallback')
+  assert.equal(baseline.retention.tokens, baseline.tokens)
+  const budget = baseline.requiredTokens + 300
+  const tight = make(rows, {}, budget, meter).card
+  assert.equal(tight.tokens, meter(tight.text))
+  assert.ok(tight.tokens <= budget, 'full card including footer stays inside the injected meter budget')
+  assert.equal(tight.integrity.checks.withinBudget, true)
+  assert.ok(tight.stats.Bwritten > 0 && tight.omitted.B > 0, 'budget includes some optional B entries and omits the rest')
+  assert.equal(tight.retention.tokens, tight.tokens)
+  const denied = checkCardIntegrity({ text: tight.text, S: [], A: [], D: [], budgetTokens: tight.tokens - 1, estimate: meter })
+  assert.equal(denied.checks.withinBudget, false, 'the same estimator is used by the post-build gate')
 })
 
 test('retention projection reports the concrete scrubbed fragments and actual budget status, never raw secrets', () => {
@@ -81,8 +105,8 @@ test('retention projection reports the concrete scrubbed fragments and actual bu
   assert.equal(byGrade.S.retainedOriginalChars, [...byGrade.S.retainedText].length)
   assert.ok(card.text.includes(secret), 'the real rebuild card still keeps the raw S input verbatim')
   assert.equal(byGrade.A.bucket, 'A'); assert.equal(byGrade.A.included, true)
-  assert.match(byGrade.A.retainedText, /^状态：/); assert.match(byGrade.A.retainedText, /触发条件：/); assert.match(byGrade.A.retainedText, /下一步：/); assert.match(byGrade.A.retainedText, /负责人：助手/); assert.match(byGrade.A.retainedText, /用户备注：负责人：用户自己；请勿自动发布。/); assert.match(byGrade.A.retainedText, /原文摘录：请马上检查构建/)
-  assert.match(byGrade.A.action.owner, /^助手/); assert.equal(byGrade.A.anchor, 'session://session-unit-card/event/1')
+  assert.match(byGrade.A.retainedText, /^保留内容：当前行动原文摘录与用户备注/); assert.ok(!byGrade.A.retainedText.includes('负责人：助手')); assert.match(byGrade.A.retainedText, /用户备注：负责人：用户自己；请勿自动发布。/); assert.match(byGrade.A.retainedText, /原文摘录：请马上检查构建/)
+  assert.equal(byGrade.A.action, undefined, 'preview no longer carries inferred action fields'); assert.equal(byGrade.A.anchor, 'session://session-unit-card/event/1')
   assert.equal(byGrade.B.bucket, 'B'); assert.equal(byGrade.B.included, true); assert.match(byGrade.B.retainedText, /^结论：版本 v2\.1\.0/); assert.equal(byGrade.B.anchor, 'session://session-unit-card/event/2')
   assert.equal(byGrade.C.bucket, 'C'); assert.equal(byGrade.C.included, true); assert.match(byGrade.C.retainedText, /^线索：仅供背景参考：/); assert.ok([...byGrade.C.retainedText].length < [...C].length)
   assert.equal(byGrade.D.bucket, 'D'); assert.equal(byGrade.D.included, false); assert.equal(byGrade.D.retainedText, ''); assert.equal(byGrade.D.retainedOriginalChars, 0); assert.match(byGrade.D.identifyText, /^临时目录里的旧截图/)

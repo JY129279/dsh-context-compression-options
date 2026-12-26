@@ -23,11 +23,11 @@ export class IntegrityError extends Error {
  * Independent post-build gate. A future renderer change that drops/rewrites an S item,
  * loses an A anchor, emits a D block, or exceeds budget must fail here before mutation.
  */
-export function checkCardIntegrity({ text, S, A, D, budgetTokens }) {
+export function checkCardIntegrity({ text, S, A, D, budgetTokens, estimate = estimateTokens }) {
   const missingS = S.filter(e => e.rawText.length > 0 && !text.includes(e.rawText)).map(e => e.id)
   const missingA = A.filter(e => !text.includes(`### A#${e.seq ?? 'queued'}`)).map(e => e.id)
   const forbiddenD = D.filter(e => text.includes(`### D#${e.seq ?? 'queued'}`)).map(e => e.id)
-  const withinBudget = estimateTokens(text) <= budgetTokens + 32
+  const withinBudget = estimate(text) <= budgetTokens
   return {
     ok: missingS.length === 0 && missingA.length === 0 && forbiddenD.length === 0 && withinBudget,
     checks: { sVerbatim: missingS.length === 0, aAnchored: missingA.length === 0, dExcluded: forbiddenD.length === 0, withinBudget },
@@ -35,8 +35,16 @@ export function checkCardIntegrity({ text, S, A, D, budgetTokens }) {
   }
 }
 
-/** Conservative local token estimate used only for the plugin's own card budget (roughly 3 Unicode scalars/token). */
-export function estimateTokens(text) { return Math.ceil([...String(text ?? '')].length / 3) + 4 }
+/**
+ * Offline fallback when no host token meter is available. It deliberately charges every
+ * non-ASCII scalar as a full token, so CJK-heavy cards are not underestimated. The engine
+ * injects DSH's real estimateMessage() instead; this fallback is not a tokenizer claim.
+ */
+export function estimateTokens(text) {
+  let units = 0
+  for (const ch of String(text ?? '')) units += ch.codePointAt(0) <= 0x7f ? 1 / 3 : 1
+  return Math.ceil(units) + 4
+}
 const charCount = (text) => [...String(text ?? '')].length
 
 /** Readable plain text of one message/content-block array. It does not execute or follow anything. */
@@ -78,7 +86,7 @@ export function attachmentSummary(content) {
 function clip(text, max) {
   const s = String(text ?? '')
   const arr = [...s]
-  return arr.length > max ? `${arr.slice(0, max).join('')}…〔截短，完整原文见锚点〕` : s
+  return arr.length > max ? `${arr.slice(0, max).join('')}…〔截短，完整原文在会话日志，可按归档位置查阅〕` : s
 }
 function oneLine(text, max = 180) {
   const s = String(text ?? '').replace(/```[\s\S]*?```/g, '〔代码块〕').replace(/\s+/g, ' ').trim()
@@ -88,36 +96,11 @@ function anchor(sessionId, entry) {
   return entry.seq === null || entry.seq === undefined ? `session://${sessionId}/queued/${entry.id}` : `session://${sessionId}/event/${entry.seq}`
 }
 
-function deriveAction(text) {
-  const s = String(text ?? '')
-  const one = oneLine(s, 320)
-  let status = '生效中，待推进'
-  if (/(?:待授权|待批准|待审批|等待授权|等待批准|待确认|等你确认)/.test(s)) status = '待授权/待确认'
-  else if (/(?:待取数|等待数据|等待交付|等待结果|waiting for|pending)/i.test(s)) status = '等待取数/交付'
-  else if (/(?:正在|进行中|in progress)/i.test(s)) status = '进行中'
-  else if (/(?:立即|马上|立刻|现在|尽快|立即执行|asap|immediately)/i.test(s)) status = '已触发，应立即推进'
-  let trigger = '立即（未发现显式截止/触发条件）'
-  const tm = s.match(/(?:截止(?:时间)?|deadline|到期(?:时间)?)\s*[:：]?\s*([^，。；;\n]{1,60})/i)
-  const cond = s.match(/(?:等待|等到|待|收到|确认|完成|通过|批准)([^，。；;\n]{1,42}?)(?:后|之后|以后)/)
-  const when = s.match(/(?:当|如果|一旦|只要)([^，。；;\n]{1,55}?)(?:时|就|则|，|,)/)
-  if (tm) trigger = `截止 ${clip(tm[1], 50)}`
-  else if (cond) trigger = `在「${clip(cond[1], 50)}」后`
-  else if (when) trigger = `当「${clip(when[1], 55)}」`
-  else if (/(?:立即|马上|立刻|现在|尽快)/.test(s)) trigger = '立即执行'
-  let owner = '助手（默认执行方；用户可在备注纠正）'
-  if (/(?:等我|由我|我负责|我来负责|我自己|我先|我来做|我处理)/.test(s)) owner = '用户'
-  else if (/(?:请你|需要你|由你|你负责|你来|帮我|麻烦你|请先)/.test(s)) owner = '助手'
-  let next = one
-  const sentence = s.split(/(?<=[。！？!?\n])/).map(x => x.trim()).find(x => /(?:请|先|把|将|实现|修复|测试|验证|运行|执行|检查|提交|发布|下载|安装|创建|更新|修改|继续|需要|下一步|until|then|implement|fix|test|verify|run|check|publish)/i.test(x))
-  if (sentence) next = oneLine(sentence, 320)
-  return { status, trigger, next, owner }
-}
-
 /**
  * Build the card that replaces the old range. Only S/A/B/C are considered; D is never emitted.
  * S and A are mandatory: if S alone or S+A do not fit, throw a visible conflict and never truncate S.
  */
-export function buildPriorityCard({ sessionId, entries, annotations = {}, rawTextById = new Map(), budgetTokens = 12000, now = Date.now(), reason = 'compaction' }) {
+export function buildPriorityCard({ sessionId, entries, annotations = {}, rawTextById = new Map(), budgetTokens = 12000, now = Date.now(), reason = 'compaction', estimate = estimateTokens }) {
   const all = entries.map(entry => {
     const ann = annotations[entry.id] ?? null
     const effective = effectiveEntry(entry, ann)
@@ -134,10 +117,9 @@ export function buildPriorityCard({ sessionId, entries, annotations = {}, rawTex
   const lines = []
   lines.push('# 上下文压缩选项 · 上下文保留优先级重建卡 v1')
   lines.push(`会话：${sessionId}　生成：${new Date(now).toISOString()}　模式：${reason}`)
-  lines.push('这不是模型写的摘要，而是按「丢失后的损失」排序重建的活跃上下文：S 必须逐字保留；A 保留行动状态；B 只留结论+入口；C 仅留检索线索；D 不进入本卡。近期原文窗口与未决工具配对由 DSH surface 保留在本卡之后。')
+  lines.push('这不是模型写的摘要，而是按「丢失后的损失」排序重建的活跃上下文：S 必须逐字保留；A 保留当前行动的原文摘录与用户备注，不做自动状态推断；B 只留结论和归档位置；C 仅留检索线索；D 不进入本卡。归档位置是插件回到原始会话日志的标记，模型不能直接打开；近期原文窗口与未决工具配对由 DSH surface 保留在本卡之后。')
   lines.push('')
   const sections = { S: [], A: [], B: [], C: [], history: [] }
-  const actions = new Map()
 
   for (const e of S) {
     const block = []
@@ -149,28 +131,23 @@ export function buildPriorityCard({ sessionId, entries, annotations = {}, rawTex
     sections.S.push(block.join('\n'))
   }
   for (const e of A) {
-    const action = deriveAction(e.displayText)
-    actions.set(e.id, action)
     const block = []
     block.push(`### A#${e.seq ?? 'queued'} · 输入 ${e.id} · ${e.effective.source === 'manual' ? '用户手额定为 A' : '自动 A'}`)
-    block.push(`- 状态：${action.status}`)
-    block.push(`- 触发条件：${action.trigger}`)
-    block.push(`- 下一步：${action.next}`)
-    block.push(`- 负责人：${action.owner}`)
+    block.push('- 保留内容：当前行动原文摘录与用户备注（不自动推断状态、触发条件、负责人或下一步）')
     if (e.effective.note) block.push(`- 用户备注：${e.effective.note}`)
-    block.push(`- 原文摘录（最多 1200 字符，供核对；完整锚点 ${anchor(sessionId, e)}）：${clip(e.displayText, 1200)}`)
+    block.push(`- 原文摘录（最多 1200 字符，供核对；归档位置 ${anchor(sessionId, e)}）：${clip(e.displayText, 1200)}`)
     sections.A.push(block.join('\n'))
   }
   for (const e of Bactive) {
-    const block = `- B#${e.seq ?? 'queued'} · 结论：${oneLine(e.displayText, 180)}${e.effective.note ? `　备注：${clip(e.effective.note, 400)}` : ''}　锚点：${anchor(sessionId, e)}`
+    const block = `- B#${e.seq ?? 'queued'} · 结论：${oneLine(e.displayText, 180)}${e.effective.note ? `　备注：${clip(e.effective.note, 400)}` : ''}　归档位置：${anchor(sessionId, e)}`
     sections.B.push(block)
   }
   for (const e of Bhistory) {
     const sup = e.effective.supersededBy
-    const block = `- B历史#${e.seq ?? 'queued'} · 已被输入 ${sup?.id ?? sup?.seq ?? '?'} 取代${sup?.cancelled ? '（取消）' : sup?.value ? `（新值：${sup.value}）` : ''}，不再生效：${oneLine(e.displayText, 140)}　锚点：${anchor(sessionId, e)}`
+    const block = `- B历史#${e.seq ?? 'queued'} · 已被输入 ${sup?.id ?? sup?.seq ?? '?'} 取代${sup?.cancelled ? '（取消）' : sup?.value ? `（新值：${sup.value}）` : ''}，不再生效：${oneLine(e.displayText, 140)}　归档位置：${anchor(sessionId, e)}`
     sections.history.push(block)
   }
-  for (const e of C) sections.C.push(`- C#${e.seq ?? 'queued'} · 线索：${oneLine(e.displayText, 72)}　锚点：${anchor(sessionId, e)}`)
+  for (const e of C) sections.C.push(`- C#${e.seq ?? 'queued'} · 线索：${oneLine(e.displayText, 72)}　归档位置：${anchor(sessionId, e)}`)
 
   const headerText = lines.join('\n')
   const requiredText = [
@@ -182,50 +159,65 @@ export function buildPriorityCard({ sessionId, entries, annotations = {}, rawTex
     sections.A.length ? sections.A.join('\n\n') : '（无）',
     '',
   ].join('\n')
-  const requiredTokens = estimateTokens(requiredText)
-  const sTokens = estimateTokens([headerText, ...sections.S].join('\n'))
+  const sTokens = estimate([headerText, ...sections.S].join('\n'))
   if (sTokens > budgetTokens) {
     throw new BudgetConflictError(`S 级硬约束需要约 ${sTokens} tokens，超过重建预算 ${budgetTokens}；不会截断 S 原文，已拒绝接管。`, { kind: 'S', requiredTokens: sTokens, budgetTokens, entries: S.map(e => ({ seq: e.seq, id: e.id })) })
   }
+  const ending = ({ b = 0, h = 0, c = 0 } = {}) => {
+    let suffix = ''
+    if (D.length > 0) suffix += `\n## D｜不保留\n${D.length} 条临时/过期/失效内容已移出重建上下文；原始 DSH 会话日志和归档不受本插件删除。\n`
+    suffix += `\n## 统计\nS=${S.length}　A=${A.length}　B有效=${Bactive.length}（写入 ${b}）　B历史=${Bhistory.length}　C=${C.length}　D=${D.length}　预算上限 ${budgetTokens} tokens（实际估算用量见插件元数据）。\n`
+    return suffix
+  }
+  // The footer is part of the committed card, so budget it with the same estimator as the
+  // final gate. Deliberately do not print the used-token count here: a self-referential count
+  // changes its own token length, which made exact-boundary decisions oscillate.
+  const finalize = (body, counts) => {
+    const result = body + ending(counts)
+    return { text: result, tokens: estimate(result) }
+  }
+  const minimum = finalize(requiredText, {})
+  const requiredTokens = minimum.tokens
   if (requiredTokens > budgetTokens) {
-    throw new BudgetConflictError(`S + A 需要约 ${requiredTokens} tokens，超过重建预算 ${budgetTokens}；不会静默丢弃行动或截断硬约束，已拒绝接管。`, { kind: 'S+A', requiredTokens, budgetTokens, entries: [...S, ...A].map(e => ({ seq: e.seq, id: e.id, grade: e.effective.grade })) })
+    throw new BudgetConflictError(`S + A 及必要页脚需要约 ${requiredTokens} tokens，超过重建预算 ${budgetTokens}；不会静默丢弃行动或截断硬约束，已拒绝接管。`, { kind: 'S+A', requiredTokens, budgetTokens, entries: [...S, ...A].map(e => ({ seq: e.seq, id: e.id, grade: e.effective.grade })) })
   }
   let text = requiredText
-  let used = requiredTokens
   const omitted = []
-  const tryAppend = (prefix, items) => {
+  // Reserve the widest possible footer while testing optional entries: every written count
+  // has at most this many digits. The final smaller footer cannot then push a previously
+  // accepted card over budget.
+  const widest = n => '9'.repeat(Math.max(1, String(n).length))
+  const footerReserve = ending({ b: widest(Bactive.length), h: widest(Bhistory.length), c: widest(C.length) })
+  const tryAppend = (heading, prefix, items) => {
     const included = []
+    let section = ''
     for (let index = 0; index < items.length; index++) {
       const item = items[index]
-      const addition = `${prefix}${item}\n`
-      const delta = estimateTokens(addition) - 4 // estimateTokens adds a fixed +4 overhead; deltas compare payload only
-      if (used + delta > budgetTokens) { omitted.push(item); continue }
-      text += addition
-      used += Math.max(0, delta)
+      const addition = `${section ? '' : heading}${prefix}${item}\n`
+      // Measure the whole candidate card with the same estimator used for the mandatory
+      // budget gate. Per-line deltas with a fixed overhead are invalid for a real tokenizer.
+      const candidate = text + section + addition
+      if (estimate(candidate + footerReserve) > budgetTokens) { omitted.push(item); continue }
+      section += addition
       included.push({ index, item })
     }
+    if (section) text += section
     return included
   }
   let activeBIncluded = [], historyIncluded = [], cIncluded = []
   if (Bactive.length > 0) {
-    text += '\n## B｜可查结论与入口（一句结论 + 原始锚点）\n'
-    used = estimateTokens(text)
-    activeBIncluded = tryAppend('- ', sections.B.map(s => s.slice(2)))
-  } else text += '\n## B｜可查结论与入口\n（无）\n'
+    activeBIncluded = tryAppend('\n## B｜可查结论（一句结论 + 归档位置，模型不能直接读取）\n', '- ', sections.B.map(s => s.slice(2)))
+  } else text += '\n## B｜可查结论\n（无）\n'
   if (Bhistory.length > 0) {
-    text += '\n## B历史｜已被取代（不再生效，仅留结论）\n'
-    used = estimateTokens(text)
-    historyIncluded = tryAppend('- ', sections.history.map(s => s.slice(2)))
+    historyIncluded = tryAppend('\n## B历史｜已被取代（不再生效，仅留结论）\n', '- ', sections.history.map(s => s.slice(2)))
   }
   if (C.length > 0) {
-    text += '\n## C｜背景情报（已移出活跃正文，仅留检索线索）\n'
-    used = estimateTokens(text)
-    cIncluded = tryAppend('- ', sections.C.map(s => s.slice(2)))
+    cIncluded = tryAppend('\n## C｜背景情报（已移出活跃正文，仅留检索线索）\n', '- ', sections.C.map(s => s.slice(2)))
   }
-  if (D.length > 0) text += `\n## D｜不保留\n${D.length} 条临时/过期/失效内容已移出重建上下文；原始 DSH 会话日志和归档不受本插件删除。\n`
-  text += `\n## 统计\nS=${S.length}　A=${A.length}　B有效=${Bactive.length}（写入 ${activeBIncluded.length}）　B历史=${Bhistory.length}　C=${C.length}　D=${D.length}　预算约 ${used}/${budgetTokens} tokens。\n`
+  const finished = finalize(text, { b: activeBIncluded.length, h: historyIncluded.length, c: cIncluded.length })
+  text = finished.text
   // Integrity gate: every effective S must occur byte-for-byte, A anchors must exist, D must not be emitted.
-  const integrity = checkCardIntegrity({ text, S, A, D, budgetTokens })
+  const integrity = checkCardIntegrity({ text, S, A, D, budgetTokens, estimate })
   if (!integrity.ok) throw new IntegrityError('重建卡完整性检查失败，未替换原上下文。', integrity)
   // Safe, per-entry projection of the card just built. It powers read-only hover previews:
   // it never contains raw (unredacted) input, and it is not part of the model-facing card.
@@ -244,14 +236,13 @@ export function buildPriorityCard({ sessionId, entries, annotations = {}, rawTex
       retainedText: e.displayText || '（无正文）', note: e.effective.note || '',
     }
     if (grade === 'A') {
-      const action = actions.get(e.id)
       const excerpt = clip(e.displayText, 1200)
-      const fields = [`状态：${action.status}`, `触发条件：${action.trigger}`, `下一步：${action.next}`, `负责人：${action.owner}`]
+      const fields = ['保留内容：当前行动原文摘录与用户备注（不自动推断状态、触发条件、负责人或下一步）']
       if (e.effective.note) fields.push(`用户备注：${e.effective.note}`)
       fields.push(`原文摘录：${excerpt}`)
       return {
         ...common, bucket: 'A', included: true, retainedOriginalChars: Math.min(charCount(e.displayText), 1200),
-        retainedText: fields.join('\n'), note: e.effective.note || '', action,
+        retainedText: fields.join('\n'), note: e.effective.note || '',
       }
     }
     if (grade === 'B' && e.effective.historical) {
@@ -288,10 +279,10 @@ export function buildPriorityCard({ sessionId, entries, annotations = {}, rawTex
     schemaVersion: 1, items,
     omitted: { B: Bactive.length - activeBIncluded.length, Bhistory: Bhistory.length - historyIncluded.length, C: C.length - cIncluded.length },
     stats: { S: S.length, A: A.length, B: Bactive.length, Bwritten: activeBIncluded.length, Bhistory: Bhistory.length, BhistoryWritten: historyIncluded.length, C: C.length, Cwritten: cIncluded.length, D: D.length },
-    tokens: estimateTokens(text),
+    tokens: estimate(text),
   }
   return {
-    text, tokens: estimateTokens(text), requiredTokens, retention,
+    text, tokens: estimate(text), requiredTokens, retention,
     stats: { S: S.length, A: A.length, B: Bactive.length, Bwritten: activeBIncluded.length, Bhistory: Bhistory.length, C: C.length, D: D.length, omittedOptional: omitted.length },
     omitted: { B: Bactive.length - activeBIncluded.length },
     integrity,

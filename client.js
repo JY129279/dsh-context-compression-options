@@ -41,17 +41,17 @@ window.__ModuleLoader__.load({
     }
     const GRADE_HELP = {
       S: '必须留下 · 原文逐字',
-      A: '当前要行动 · 状态/触发/下一步',
-      B: '可查产物 · 一句结论 + 锚点',
+      A: '当前要行动 · 原文摘录 + 用户备注',
+      B: '可查产物 · 一句结论 + 归档位置',
       C: '背景情报 · 移出正文留线索',
       D: '不保留 · 不进重建上下文',
     }
     // Hover-card wording. "level" is an ordinal tier (not a measured compression ratio).
     const GRADE_RETENTION = {
       S: { level: 5, label: '原文级', summary: '逐字保留', detail: '完整原文直通重建卡，不改写、不摘要；这是最高保留程度。' },
-      A: { level: 4, label: '结构化级', summary: '结构化字段 + 摘录', detail: '保留状态、触发条件、下一步、负责人；另附原文摘录最多 1200 字符，超出截短并留下稳定锚点。' },
-      B: { level: 3, label: '结论级', summary: '一句结论 + 锚点', detail: '有效 B 写一句结论（最多 180 字符）、可选备注（最多 400 字符）和稳定锚点；历史 B 只留降级结论（最多 140 字符）和锚点。属可选项，预算不足会省略。' },
-      C: { level: 2, label: '线索级', summary: '短线索 + 锚点', detail: '移出活跃正文，只留最多 72 字符的检索线索和稳定锚点，需要时凭锚点回查原文。属可选项，预算不足会省略。' },
+      A: { level: 4, label: '原文摘录级', summary: '原文摘录 + 用户备注', detail: '保留当前行动的原文摘录（最多 1200 字符，超出截短）与用户备注；不自动推断状态、触发条件、下一步或负责人。归档位置是插件回查会话日志的标记，不是模型可直接打开的文件。' },
+      B: { level: 3, label: '结论级', summary: '一句结论 + 归档位置', detail: '有效 B 写一句结论（最多 180 字符）、可选备注（最多 400 字符）和归档位置；历史 B 只留降级结论（最多 140 字符）和归档位置。属可选项，预算不足会省略。' },
+      C: { level: 2, label: '线索级', summary: '短线索 + 归档位置', detail: '移出活跃正文，只留最多 72 字符的检索线索和归档位置；需要时由插件回到原始会话日志定位。属可选项，预算不足会省略。' },
       D: { level: 0, label: '不保留', summary: '0 字符写入重建卡', detail: '不进入重建上下文，只记录已排除的条数；原始 DSH 会话日志和独立存档不会因此被删除。' },
     }
 
@@ -368,14 +368,14 @@ window.__ModuleLoader__.load({
       const stateLabel = (item) => {
         if (item.bucket === 'excluded') return '不写入 · 已回退'
         if (item.bucket === 'S') return '写入 · 原文逐字'
-        if (item.bucket === 'A') return '写入 · 结构化字段 + 摘录'
+        if (item.bucket === 'A') return '写入 · 原文摘录 + 用户备注'
         if (item.bucket === 'B') return item.included ? '写入 · 有效结论' : '省略 · 预算不足'
         if (item.bucket === 'B-history') return item.included ? '写入 · 历史降级结论' : '省略 · 预算不足'
         if (item.bucket === 'C') return item.included ? '写入 · 检索线索' : '省略 · 预算不足'
         return '不写入 · 已排除'
       }
       const itemClass = (item) => item.bucket === 'excluded' ? ' excluded' : (!item.included && item.bucket !== 'D' ? ' omitted' : '')
-      const anchorLine = (item) => item.anchor ? h('div', { className: 'cco-ret-anchor' }, `稳定锚点：${item.anchor}`) : null
+      const anchorLine = (item) => item.anchor ? h('div', { className: 'cco-ret-anchor' }, `归档位置（供插件回查日志）：${item.anchor}`) : null
       const renderItem = (item) => {
         const row = rowsById.get(item.id)
         const index = Number.isInteger(item.rowIndex) && item.rowIndex >= 0 ? item.rowIndex : -1
@@ -391,13 +391,13 @@ window.__ModuleLoader__.load({
         )
         if (item.bucket === 'D') return h('div', { key: item.id, className: 'cco-ret-item', 'data-cco-retention-item': item.id },
           head,
-          h('div', { className: 'cco-ret-empty' }, '不写入重建卡，保留 0 个原文字符。原始输入仍在 DSH 原始日志和外置快照中，可凭稳定锚点回查。'),
+          h('div', { className: 'cco-ret-empty' }, '不写入重建卡，保留 0 个原文字符。原始输入仍在 DSH 原始日志和外置快照中，可由插件按归档位置回查。'),
           item.identifyText ? h('div', { className: 'cco-ret-ident' }, `对应原始输入（仅用于识别）：${item.identifyText}`) : null,
           anchorLine(item),
         )
         if (!item.included) return h('div', { key: item.id, className: 'cco-ret-item omitted', 'data-cco-retention-item': item.id },
           head,
-          h('div', { className: 'cco-ret-empty' }, '本次重建不写入这条可选内容：预算不足以容纳它。原文没有被删除，可凭锚点回查。'),
+          h('div', { className: 'cco-ret-empty' }, '本次重建不写入这条可选内容：预算不足以容纳它。原文没有被删除，可由插件按归档位置回查。'),
           anchorLine(item),
         )
         return h('div', { key: item.id, className: 'cco-ret-item', 'data-cco-retention-item': item.id },
@@ -445,7 +445,7 @@ window.__ModuleLoader__.load({
               }, tr('resetOpacity')),
             ),
             h('div', { className: 'cco-ret-head' },
-              h('span', { className: 'cco-ret-title' }, `${grade} 级 · ${info.summary}`),
+              h('span', { className: 'cco-ret-title' }, `${grade} 级 · ${info.summary}（脱敏预估）`),
               h('span', { className: 'cco-ret-total' }, `榜单 ${count} 条`),
             ),
             h('div', { className: 'cco-ret-degree' },
@@ -458,7 +458,7 @@ window.__ModuleLoader__.load({
             available && items.length ? h('div', { className: 'cco-ret-list' }, items.map(renderItem))
               : h('div', { className: 'cco-ret-none' }, available ? `当前榜单没有 ${grade} 级输入。` : '当前没有可用的重建预览。'),
             available
-              ? h('div', { className: 'cco-ret-foot' }, `按当前榜单和重建预算实时预估：下次重建卡约 ${retention.tokens} / ${retention.budgetTokens} tokens。已生成的旧重建卡不会随之后手动改级而追溯变化。`)
+              ? h('div', { className: 'cco-ret-foot' }, `这是按当前榜单、标注和重建预算计算的脱敏预估，不是对下次模型实际所见内容的保证；实际重建以当时的原文、标注、预算与完整性校验为准。当前估算约 ${retention.tokens} / ${retention.budgetTokens} tokens。已生成的旧重建卡不会随之后手动改级而追溯变化。`)
               : h('div', { className: `cco-ret-foot${retention?.code === 'BUDGET_CONFLICT' || retention?.code === 'INTEGRITY_FAILED' ? ' bad' : ''}` },
                 retention?.message
                   ? (retention.code === 'BUDGET_CONFLICT' || retention.code === 'INTEGRITY_FAILED'

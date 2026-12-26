@@ -13,7 +13,7 @@ import {
 import { createUserMessage, CONTEXT_WINDOW_EXCEEDED_CODE } from '@deepseek-ai/dsh-llm'
 import { ContextStore } from './store.js'
 import { analyzeInputs } from './analyzer.js'
-import { BudgetConflictError, IntegrityError, buildPriorityCard, buildRollbackCard } from './rebuild.js'
+import { BudgetConflictError, IntegrityError, buildPriorityCard, buildRollbackCard, estimateTokens } from './rebuild.js'
 import { isLogicallyActive, rawUserInputs } from './session-index.js'
 import { registerHttpApi } from './server.js'
 import { HotUpdater } from './updater.js'
@@ -71,9 +71,10 @@ export default class PriorityCompactionEngine extends CompactionEngine {
     this.updater = new HotUpdater({
       updatesDirectory: path.join(this.store.root, 'updates'),
       currentVersion: PLUGIN_VERSION,
-      // Existing profiles may carry an older plugin config without the new keys; opt out only explicitly.
-      enabled: this.pluginConfig.hotUpdate !== false,
-      autoInstall: this.pluginConfig.autoInstallUpdate !== false,
+      // Both updater switches are opt-in. Older profiles without these keys do not contact the
+      // update source automatically; explicit manual API checks remain available.
+      enabled: this.pluginConfig.hotUpdate === true,
+      autoInstall: this.pluginConfig.autoInstallUpdate === true,
       intervalHours: this.pluginConfig.updateCheckIntervalHours ?? 6,
       managerProvider: () => this.ctx.get?.('pluginManager') ?? this.ctx.pluginManager ?? null,
       hmrProvider: () => this.ctx.get?.('hmr') ?? this.ctx.hmr ?? null,
@@ -187,7 +188,18 @@ export default class PriorityCompactionEngine extends CompactionEngine {
     }
   }
 
-  /** Leaderboard rows are built from raw history, including inputs already outside the active surface. */
+  /**
+   * Use host-side token accounting for the card budget; if a custom host meter has no
+   * synchronous estimateMessage(), use the explicit conservative offline fallback.
+   */
+  _estimateCardText(text) {
+    try {
+      const estimate = this.ctx.tokenMeter?.estimateMessage?.(createUserMessage({ content: [{ type: 'text', text }] }))
+      if (Number.isFinite(estimate) && estimate > 0) return Math.ceil(estimate)
+    } catch {}
+    return estimateTokens(text)
+  }
+
   async getBoard(sessionId) {
     const { events, surfaceNodes } = await this.readSessionEvents(sessionId)
     const state = this.store.getSessionState(sessionId)
@@ -207,6 +219,7 @@ export default class PriorityCompactionEngine extends CompactionEngine {
         sessionId, entries: active, annotations: state.annotations,
         rawTextById: new Map(raw.map(entry => [entry.id, entry.rawText])),
         budgetTokens: this.store.config.rebuildBudgetTokens, now, reason: 'projection',
+        estimate: text => this._estimateCardText(text),
       })
       const items = card.retention.items.map(item => ({ ...item, rowIndex: order.get(item.id) ?? -1 }))
       for (const row of board.rows) {
@@ -356,6 +369,7 @@ export default class PriorityCompactionEngine extends CompactionEngine {
       sessionId: session.id, entries: active, annotations: state.annotations,
       rawTextById: new Map(raw.map(e => [e.id, e.rawText])),
       budgetTokens: this.store.config.rebuildBudgetTokens, now: this.store.now(), reason: trigger,
+      estimate: text => this._estimateCardText(text),
     })
     const compactionId = randomUUID()
     const checkpointMessage = createUserMessage({ content: [{ type: 'text', text: card.text }], source: compactCheckpointSource(compactionId, sourceCommandId) })

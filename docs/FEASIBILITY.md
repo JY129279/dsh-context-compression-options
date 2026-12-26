@@ -2,7 +2,7 @@
 
 > 验证对象：本机运行的 DeepSeek Harness Desktop，`Runtime.getVersion` 返回 **0.3.0-rc.2**（桌面壳 `dsh-desktop-next` 2.0.28-next 只是分发壳，不作为 DSH 契约版本）。
 > 验证日期：2026-12-25。以下“源码证据”均来自当前安装的 `resources/app.asar/node_modules/@deepseek-ai/*/src`，不是其他仓库或记忆。
-> 范围注记：下文是首次公开版 `v1.0.0` 的可行性实测保留原文，其中“44 项”是当时的基线；它不表示当前版本仍只有这些测试。当前 `v1.3.1` 的 70 项回归、纯黑蒙版和正式 Release 热更新实机验收见 [运行验证记录](evidence/v1.3.1-runtime-verification.json)，使用说明与当前验证状态以 [README](../README.md) 和 [更新文档](UPDATE.md) 为准。
+> 范围注记：下文是首次公开版 `v1.0.0` 的可行性实测保留原文，其中“44 项”是当时的基线；它不表示当前版本仍只有这些测试。`v1.3.1` 当时的 70 项回归、纯黑蒙版和正式 Release 热更新实机验收见 [运行验证记录](evidence/v1.3.1-runtime-verification.json)；当前 `v1.3.2` 的 72 项离线回归以及未重做真机验收的边界见 [README](../README.md)、[CHANGELOG](../CHANGELOG.md) 和 [更新文档](UPDATE.md)。
 
 ## 结论：接管层实测 GO；回退层为带边界/降级 PARTIAL，总体如实标为“带边界/降级的 PARTIAL”
 
