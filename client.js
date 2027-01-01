@@ -71,6 +71,12 @@ window.__ModuleLoader__.load({
       rollbackTitle: '确认原地回退', rollbackTo: '恢复到时点', afterRecords: '以下记录不再进入模型上下文，但原始记录仍保留可见：', inputs: '用户输入', replies: '助手回复', toolCalls: '工具调用', toolResults: '工具结果', other: '其他记录', warning: '警告：外部副作用（写文件、执行命令、发送消息、Git 提交、发布等）不会撤销；不会自动重跑任务或重发被移出的输入。回退前会再冻结当前状态为安全副本，失败保持原状态；同一会话身份、标题、工作区不变，不新建分支，原始追加日志不改写。',
       cancel: '取消', confirmRollback: '确认回退（先冻结安全副本）', rollingBack: '回退中…', rollbackDone: '已回退，安全副本已保留。', rollbackBlocked: '当前不可回退', blocked: '禁止回退',
       cleanTitle: '清理到期快照副本', cleanBody: '只删除本插件的外置快照副本和回退索引；不会删除原始会话、已回到会话的上下文或其他快照。', confirmClean: '确认清理副本',
+      deleteAll: '删除全部备份', deleteAllTitle: '删除全部过往备份', deleteAllConfirm: '确认删除全部备份', deleting: '删除中…',
+      deleteAllSessionBody: '将删除当前对话的全部外置快照副本和索引记录，包括未到期、仍可回退的备份。原始 DSH 会话日志和当前上下文不会删除；删除后无法再查看或回退这些快照。',
+      deleteAllAllBody: '将删除本插件全部对话的外置快照副本和索引记录，包括未到期、仍可回退的备份。原始 DSH 会话日志和当前上下文不会删除；删除后无法再查看或回退这些快照。',
+      deleteAllDone: '已删除 {count} 份过往备份；原始会话与当前上下文未受影响。',
+      deleteAllPartial: '已删除 {count} 份，仍有 {failed} 份未删除；请刷新列表后重试。',
+      deleteAllCount: '将删除 {count} 份快照副本。',
       noticeTitle: '快照到期提醒', noticeExpired: '已到期（应用关闭期间错过的提醒也在这里列出）', noticeDue: '即将到期', remindHint: '请选择延期或清理；到期不会静默删除。查看和回退不会自动续期。', extendExpiredAll: '到期项全部延期', cleanExpiredAll: '清理全部到期项', snooze: '稍后提醒（24 小时）', snoozeNeed: '已到期项请选择延期或清理。', extendFailed: '操作失败', noticeReturn: '查看存档',
       backToBoard: '返回重要等级榜', locating: '正在切回对话、加载历史并定位…', locateOk: '已将该输入滚动到可见位置并短暂高亮。', locateUnavailable: '该输入仍在排队，尚未进入正式对话视图，暂时无法定位。', locateCompacted: '原始记录仍在，但该输入不在当前对话的活跃视图（已被压缩或回退），无法高亮。', locateFailed: '定位失败：所需历史未能渲染；原始记录未受影响。', locateOffscreen: '定位未完成：找到了该输入，但对话视图未能把它滚入可见区域；原始记录未受影响。', locatorHeading: '输入定位', keepState: '返回后保留榜单子页、展开项和滚动位置。',
       version: '版本', checkUpdate: '检查更新', checkingUpdate: '检查中…', updateAvailable: '立即热更新', downloadingUpdate: '下载校验中…', updatingNow: '正在热更新…', upToDate: '已是最新版本', updateDone: '已热更新，无需重启', updateRestart: '重启后生效', updateFailed: '更新未完成', updateDisabled: '热更新未启用', hotUpdateTitle: '热更新', hotUpdateDesc: '从本项目的官方 GitHub Release 获取稳定版：核对 SHA-256 与包身份，再由 DSH 官方插件管理器和 HMR 加载新版。更新不删除会话、标注或快照，也不改动手动快照目录设置。', updateFound: '发现新版本，可点击「立即热更新」。', updateChecking: '正在查询官方 GitHub Release…', updateQueued: '已开始后台下载校验；通过后会自动热更新，请保持 DSH 运行。',
@@ -78,7 +84,7 @@ window.__ModuleLoader__.load({
       memoryOnly: '以下内容仅本地显示，快照与榜单中的密钥样式值已脱敏。', status: '最近一次压缩决策', noStatus: '尚无压缩决策；触发条件满足或手动 /compact 时才会冻结并接管。', budget: '重建预算', tail: '近期原文尾窗', sourceTokens: '被替换范围', cardTokens: '重建卡估算', mode: '模式',
       backendLabel: '根压缩服务',
     }
-    const en = { tabTitle: 'Context compression options', ranking: 'Priority board', archive: 'Pre-compression archive', refresh: 'Refresh', refreshNow: 'Refresh now', auto: 'Auto', manual: 'Manual', expand: 'Expand options', collapse: 'Collapse options', locate: 'Locate this input in the conversation', note: 'Manual note (optional)', saveNote: 'Save note', resetAuto: 'Restore automatic grading', close: 'Close', cancel: 'Cancel', rollback: 'Rollback in place', settingsTitle: 'Context compression options · Settings', checkUpdate: 'Check for updates', updateAvailable: 'Install update now', updatingNow: 'Updating…', updateDone: 'Updated — no restart needed', updateRestart: 'Restart required', updateFailed: 'Update not completed', hotUpdateTitle: 'Hot update', hotUpdateDesc: 'Checks the official GitHub Release, verifies SHA-256 and package identity, then asks DSH Plugin Manager and HMR to load the new version without restarting.', labelOpacity: 'Black mask opacity', labelOpacityValue: 'Black mask opacity {value}%', resetOpacity: 'Reset', labelOpacityResetHint: 'Restore to 100% (solid black)', labelOpacityDefaultHint: 'Already at the default 100% (solid black)', labelOpacityHint: 'Drag to adjust the pure-black backdrop mask on every grade hover label. Only the background transparency changes; text stays opaque. 100% is solid black; lower values reveal more underneath. Saved locally.' }
+    const en = { tabTitle: 'Context compression options', ranking: 'Priority board', archive: 'Pre-compression archive', refresh: 'Refresh', refreshNow: 'Refresh now', auto: 'Auto', manual: 'Manual', expand: 'Expand options', collapse: 'Collapse options', locate: 'Locate this input in the conversation', note: 'Manual note (optional)', saveNote: 'Save note', resetAuto: 'Restore automatic grading', close: 'Close', cancel: 'Cancel', rollback: 'Rollback in place', deleteAll: 'Delete all backups', deleteAllTitle: 'Delete all past backups', deleteAllConfirm: 'Delete all backups', deleting: 'Deleting…', deleteAllSessionBody: 'Deletes every external snapshot and index entry for this conversation, including unexpired recoverable backups. DSH session logs and the current context stay untouched; deleted snapshots can no longer be viewed or rolled back.', deleteAllAllBody: 'Deletes every external snapshot and index entry for all conversations, including unexpired recoverable backups. DSH session logs and the current context stay untouched; deleted snapshots can no longer be viewed or rolled back.', deleteAllDone: 'Deleted {count} past backups; the original session and current context are untouched.', deleteAllPartial: 'Deleted {count}; {failed} could not be deleted. Refresh the list and retry.', deleteAllCount: '{count} snapshot copies will be deleted.', settingsTitle: 'Context compression options · Settings', checkUpdate: 'Check for updates', updateAvailable: 'Install update now', updatingNow: 'Updating…', updateDone: 'Updated — no restart needed', updateRestart: 'Restart required', updateFailed: 'Update not completed', hotUpdateTitle: 'Hot update', hotUpdateDesc: 'Checks the official GitHub Release, verifies SHA-256 and package identity, then asks DSH Plugin Manager and HMR to load the new version without restarting.', labelOpacity: 'Black mask opacity', labelOpacityValue: 'Black mask opacity {value}%', resetOpacity: 'Reset', labelOpacityResetHint: 'Restore to 100% (solid black)', labelOpacityDefaultHint: 'Already at the default 100% (solid black)', labelOpacityHint: 'Drag to adjust the pure-black backdrop mask on every grade hover label. Only the background transparency changes; text stays opaque. 100% is solid black; lower values reveal more underneath. Saved locally.' }
     const tr = (key) => (zh[key] ?? en[key] ?? key)
 
     function createStore(value) {
@@ -612,12 +618,41 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function NoticeModal({ notices, onAction }) {
+    function NoticeModal({ notices, onAction, onClose }) {
       const [days, setDays] = useState(7)
       const [busy, setBusy] = useState(false)
+      const [confirmAll, setConfirmAll] = useState(false)
+      const [allCount, setAllCount] = useState(null)
+      const [allBusy, setAllBusy] = useState(false)
+      const [allError, setAllError] = useState(null)
       const expired = notices.expired || [], due = notices.due || []
       if (!expired.length && !due.length) return null
       const run = async (fn) => { setBusy(true); try { await fn() } finally { setBusy(false) } }
+      const askDeleteAll = async () => {
+        setAllBusy(true); setAllError(null)
+        try { const data = await api('/snapshots'); setAllCount((data.snapshots || []).length); setConfirmAll(true) }
+        catch (e) { setAllError(errText(e)) }
+        finally { setAllBusy(false) }
+      }
+      const confirmDeleteAll = async () => {
+        setAllBusy(true); setAllError(null)
+        try {
+          const result = await onAction('delete-all-past', null)
+          if (result?.ok === false) { setAllError(result.error?.message || tr('extendFailed')); return }
+          setConfirmAll(false)
+        } finally { setAllBusy(false) }
+      }
+      if (confirmAll) return h('div', { className: 'cco-modal-backdrop' },
+        h('div', { className: 'cco-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('deleteAllTitle') },
+          h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 } },
+            h('h3', { style: { margin: 0 } }, tr('deleteAllTitle')),
+            h(Btn, { kind: 'sm', onClick: onClose }, tr('close'))),
+          h('p', null, tr('deleteAllCount').replace('{count}', String(allCount ?? 0))),
+          h(Banner, { kind: 'warn' }, tr('deleteAllAllBody')),
+          allError ? h(Banner, { kind: 'error' }, allError) : null,
+          h('div', { className: 'cco-modal-actions' },
+            h(Btn, { disabled: allBusy, onClick: () => { setConfirmAll(false); setAllError(null) } }, tr('cancel')),
+            h(Btn, { kind: 'danger', disabled: allBusy || !allCount, onClick: () => { void confirmDeleteAll() } }, allBusy ? tr('deleting') : tr('deleteAllConfirm')))))
       const item = (s, isExpired) => h('div', { key: s.id, className: 'cco-notice-item' },
         h('div', { style: { minWidth: 0 } },
           h('div', { style: { fontWeight: 600 } }, `#${s.sequence} · ${s.kind === 'safety-rollback' ? '回退前安全副本' : '压缩前快照'} · ${s.id}`),
@@ -632,14 +667,18 @@ window.__ModuleLoader__.load({
       )
       return h('div', { className: 'cco-modal-backdrop' },
         h('div', { className: 'cco-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('noticeTitle') },
-          h('h3', null, tr('noticeTitle')),
+          h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 } },
+            h('h3', { style: { margin: 0 } }, tr('noticeTitle')),
+            h(Btn, { kind: 'sm', onClick: onClose }, tr('close'))),
           h('p', null, tr('remindHint')),
           h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', margin: '10px 0' } },
             h('label', { htmlFor: 'cco-notice-days' }, tr('freeDays')), h('input', { id: 'cco-notice-days', className: 'cco-input', type: 'number', min: 1, max: 3650, value: days, style: { width: 88 }, onChange: e => setDays(Math.max(1, Math.min(3650, Number(e.target.value) || 1))) }),
             expired.length > 1 ? h(Btn, { kind: 'sm primary', disabled: busy, onClick: () => run(() => onAction('extend-all', null, days)) }, tr('extendExpiredAll')) : null,
             expired.length > 0 ? h(Btn, { kind: 'sm danger', disabled: busy, onClick: () => run(() => onAction('delete-all', null)) }, tr('cleanExpiredAll')) : null,
+            h(Btn, { kind: 'sm danger', disabled: busy || allBusy, title: tr('deleteAllTitle'), onClick: () => { void askDeleteAll() } }, tr('deleteAll')),
             h(Btn, { kind: 'sm', disabled: busy, onClick: () => onAction('archive') }, tr('noticeReturn')),
           ),
+          allError ? h(Banner, { kind: 'error' }, allError) : null,
           expired.length ? h(React.Fragment, null, h('h4', { style: { color: 'var(--dsw-alias-state-error-primary)' } }, tr('noticeExpired')), expired.map(s => item(s, true))) : null,
           due.length ? h(React.Fragment, null, h('h4', { style: { color: 'var(--dsw-alias-state-warn-primary)' } }, tr('noticeDue')), due.map(s => item(s, false))) : null,
           h('div', { className: 'cco-hint' }, '到期只影响本插件外置副本；原始会话与已经回到会话的上下文不会被删除。'),
@@ -662,23 +701,37 @@ window.__ModuleLoader__.load({
       // This host owns the overlay store subscription so both the locator bar and the
       // merged expiry dialog re-render when the background poller receives new notices.
       const state = useSync(overlay)
+      const signature = noticeSignature(state.notices)
+      const [dismissed, setDismissed] = useState('')
       return h(React.Fragment, null,
         h(LocatorOverlay, { store: overlay, onReturn }),
-        h(NoticeModal, { notices: state.notices, onAction }),
+        signature && signature !== dismissed
+          ? h(NoticeModal, { notices: state.notices, onAction, onClose: () => setDismissed(signature) })
+          : null,
       )
+    }
+
+    function noticeSignature(notices) {
+      const expired = notices?.expired || [], due = notices?.due || []
+      if (!expired.length && !due.length) return ''
+      return [
+        ...expired.map(s => `expired:${s.id}`),
+        ...due.map(s => `due:${s.id}`),
+      ].sort().join('|')
     }
 
     function StatusToast({ toast }) {
       return toast ? h(Banner, { kind: toast.error ? 'error' : 'ok' }, toast.text) : null
     }
 
-    function ArchiveView({ sessionId, snapshots, archiveDays, setArchiveDays, onRefresh, onView, onRollback, onExtend, onClean, busyId }) {
+    function ArchiveView({ sessionId, snapshots, archiveDays, setArchiveDays, onRefresh, onDeleteAll, onView, onRollback, onExtend, onClean, busyId }) {
       return h(React.Fragment, null,
         h('div', { className: 'cco-toolbar' },
           h('span', { className: 'cco-hint', style: { margin: 0 } }, tr('archiveNote')),
           h('span', { className: 'cco-spacer' }),
           h('label', { htmlFor: 'cco-archive-days', className: 'cco-hint', style: { margin: 0 } }, tr('freeDays')),
           h('input', { id: 'cco-archive-days', className: 'cco-input', type: 'number', min: 1, max: 3650, value: archiveDays, style: { width: 76 }, onChange: e => setArchiveDays(Math.max(1, Math.min(3650, Number(e.target.value) || 1))) }),
+          snapshots.length > 0 ? h(Btn, { kind: 'sm danger', disabled: busyId === '*', onClick: onDeleteAll, title: tr('deleteAllTitle') }, tr('deleteAll')) : null,
           h(Btn, { kind: 'sm', onClick: onRefresh }, tr('refresh')),
         ),
         snapshots.length === 0 ? h('div', { className: 'cco-banner' }, tr('emptyArchive')) : snapshots.map(s => h('div', { key: s.id, className: 'cco-card', 'data-cco-snapshot': s.id },
@@ -726,6 +779,7 @@ window.__ModuleLoader__.load({
       const [viewing, setViewing] = useState(null)
       const [preview, setPreview] = useState(null)
       const [cleanTarget, setCleanTarget] = useState(null)
+      const [deleteAllOpen, setDeleteAllOpen] = useState(false)
       const [updateInfo, setUpdateInfo] = useState(null)
       const [updateBusy, setUpdateBusy] = useState(false)
       const [, force] = useReducer(x => x + 1, 0)
@@ -818,6 +872,15 @@ window.__ModuleLoader__.load({
         const target = cleanTarget; setCleanTarget(null)
         await archiveAction(() => api('/snapshot/delete', { method: 'POST', body: { id: target.id, onlyIfExpired: true } }), target.id, `已清理到期快照副本 #${target.sequence}；原始会话与其他快照未受影响。`)
       }
+      const doDeleteAll = async () => {
+        setDeleteAllOpen(false)
+        await archiveAction(
+          () => api('/snapshots/delete', { method: 'POST', body: { sessionId, confirm: true } }),
+          '*',
+          r => tr('deleteAllDone').replace('{count}', String(r.deletedCount ?? 0))
+            + (r.complete === false ? ` ${tr('deleteAllPartial').replace('{count}', String(r.deletedCount ?? 0)).replace('{failed}', String(r.failed?.length ?? 0))}` : ''),
+        )
+      }
       const onView = async (id) => {
         setBusyId(id)
         try { const data = await api(`/snapshot?id=${encodeURIComponent(id)}`); setViewing(data.snapshot) } catch (e) { showToast(errText(e), true, true) } finally { setBusyId(null) }
@@ -872,7 +935,7 @@ window.__ModuleLoader__.load({
             board && board.rows.length === 0 ? h('div', { className: 'cco-banner' }, tr('empty')) : null,
             board && board.rows.length > 0 ? h('div', { className: 'cco-list', role: 'list', 'aria-label': tr('ranking') }, board.rows.map((row, index) => h(Row, { key: row.id, row, index, board, ui, force, onPatch, onLocate, onToast: showToast }))) : null,
             board ? h('div', { className: 'cco-hint' }, `最近刷新 ${fmtTime(board.generatedAt)} · 整个原始会话中 ${board.rows.length} 条用户输入；当前逻辑时间线参与者 ${board.activeForRebuildCount} 条。新输入约 1.5 秒内实时追加。`) : null,
-          ) : h(ArchiveView, { sessionId, snapshots, archiveDays, setArchiveDays, onRefresh: () => { void loadSnapshots(); void loadBoard() }, onView, onRollback, onExtend, onClean, busyId }),
+          ) : h(ArchiveView, { sessionId, snapshots, archiveDays, setArchiveDays, onRefresh: () => { void loadSnapshots(); void loadBoard() }, onDeleteAll: () => setDeleteAllOpen(true), onView, onRollback, onExtend, onClean, busyId }),
         ),
         viewing ? h('div', { className: 'cco-modal-backdrop' },
           h('div', { className: 'cco-modal wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': '只读查看快照原文' },
@@ -904,6 +967,15 @@ window.__ModuleLoader__.load({
             h('h3', null, tr('cleanTitle')), h('p', null, `将要清理：#${cleanTarget.sequence} · ${cleanTarget.id}`), h(Banner, { kind: 'warn' }, tr('cleanBody')),
             h('div', { className: 'cco-modal-actions' }, h(Btn, { onClick: () => setCleanTarget(null) }, tr('cancel')), h(Btn, { kind: 'danger', onClick: doClean }, tr('confirmClean'))),
           ),
+        ) : null,
+        deleteAllOpen ? h('div', { className: 'cco-modal-backdrop' },
+          h('div', { className: 'cco-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('deleteAllTitle') },
+            h('h3', null, tr('deleteAllTitle')),
+            h('p', null, tr('deleteAllCount').replace('{count}', String(snapshots.length))),
+            h(Banner, { kind: 'warn' }, tr('deleteAllSessionBody')),
+            h('div', { className: 'cco-modal-actions' },
+              h(Btn, { onClick: () => setDeleteAllOpen(false) }, tr('cancel')),
+              h(Btn, { kind: 'danger', disabled: busyId === '*', onClick: doDeleteAll }, busyId === '*' ? tr('deleting') : tr('deleteAllConfirm')))),
         ) : null,
       )
     }
@@ -998,9 +1070,19 @@ window.__ModuleLoader__.load({
           else if (action === 'delete') await api('/snapshot/delete', { method: 'POST', body: { id, onlyIfExpired: true } })
           else if (action === 'extend-all') { for (const s of state.notices.expired || []) await api('/snapshot/extend', { method: 'POST', body: { id: s.id, days } }) }
           else if (action === 'delete-all') { for (const s of state.notices.expired || []) await api('/snapshot/delete', { method: 'POST', body: { id: s.id, onlyIfExpired: true } }) }
+          else if (action === 'delete-all-past') {
+            const result = await api('/snapshots/delete', { method: 'POST', body: { confirm: true } })
+            await reloadNotices()
+            return result
+          }
           else if (action === 'archive') { await reloadNotices(); const sid = (state.notices.expired?.[0] || state.notices.due?.[0])?.sessionId; if (sid) openOurTab(sid); return }
           await reloadNotices()
-        } catch (e) { await reloadNotices(); try { console.warn('[context-compression-options] reminder action failed:', errText(e)) } catch {} }
+          return { ok: true }
+        } catch (e) {
+          await reloadNotices()
+          try { console.warn('[context-compression-options] reminder action failed:', errText(e)) } catch {}
+          return { ok: false, error: { message: errText(e) } }
+        }
       }
       const OverlayEntry = () => h(OverlayHost, { onReturn: openOurTab, onAction: onReminderAction })
       ctx.effect(() => ctx.slots.inject('shell.overlay', () => ctx.slots.register({
@@ -1017,7 +1099,7 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots', 'locale', 'sessions'],
       apply,
-      _internals: { zh, en, CSS, View, Row, RowEditor, GradeSummary, UpdateControls, ArchiveView, StatusToast, NoticeModal, LocatorOverlay, SettingsPage, api, overlay, reloadNotices, createStore, revealLocatedMessage, messageVisibleInViewport, labelOpacity, setLabelOpacity, clampLabelOpacity, readLabelOpacity, persistLabelOpacity, LABEL_OPACITY_KEY, LABEL_OPACITY_MIN, LABEL_OPACITY_MAX, LABEL_OPACITY_DEFAULT },
+      _internals: { zh, en, CSS, View, Row, RowEditor, GradeSummary, UpdateControls, ArchiveView, StatusToast, NoticeModal, LocatorOverlay, SettingsPage, api, overlay, reloadNotices, createStore, noticeSignature, revealLocatedMessage, messageVisibleInViewport, labelOpacity, setLabelOpacity, clampLabelOpacity, readLabelOpacity, persistLabelOpacity, LABEL_OPACITY_KEY, LABEL_OPACITY_MIN, LABEL_OPACITY_MAX, LABEL_OPACITY_DEFAULT },
     }
   },
 })

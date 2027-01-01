@@ -76,6 +76,11 @@ export function registerHttpApi(uiCtx, engine) {
       route('/snapshot/delete', ['POST'], async (request) => {
         const b = await readJson(request); return json({ ok: true, ...engine.deleteSnapshot(need(b.id, 'id'), b.onlyIfExpired === true) })
       })
+      route('/snapshots/delete', ['POST'], async (request) => {
+        const b = await readJson(request)
+        const sessionId = b.sessionId === undefined || b.sessionId === null || b.sessionId === '' ? null : need(b.sessionId, 'sessionId')
+        return json({ ok: true, ...engine.deleteSnapshots({ sessionId, confirm: b.confirm === true }) })
+      })
       route('/rollback/preview', ['POST'], async (request) => {
         const b = await readJson(request); return json({ ok: true, preview: await engine.rollbackPreview(need(b.sessionId, 'sessionId'), need(b.snapshotId, 'snapshotId')) })
       })

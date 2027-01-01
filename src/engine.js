@@ -549,6 +549,7 @@ export default class PriorityCompactionEngine extends CompactionEngine {
   async extendSnapshot(id, days) { return { snapshot: this.store.extendSnapshot(id, days ?? this.store.settings.defaultRetentionDays) } }
   snoozeSnapshot(id, hours) { return { snapshot: this.store.snoozeSnapshot(id, hours) } }
   deleteSnapshot(id, onlyIfExpired = false) { return this.store.deleteSnapshot(id, { onlyIfExpired }) }
+  deleteSnapshots(options = {}) { return this.store.deleteSnapshots(options) }
   async disposeStore() { /* store writes are synchronous and durable; retained for test symmetry */ }
 }
 

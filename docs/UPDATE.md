@@ -20,7 +20,7 @@
 | 最新稳定版入口 | `https://api.github.com/repos/JY129279/dsh-context-compression-options/releases/latest` |
 | 版本化更新包 | `https://github.com/JY129279/dsh-context-compression-options/releases/download/vX.Y.Z/dsh-context-compression-options-X.Y.Z.tgz` |
 | 默认更新行为 | `hotUpdate:false`、`autoInstallUpdate:false`：不后台检查、不自动安装；显式开启检查后间隔 6 小时，安装仍需确认。v1.3.1 及更早版本保留各自当时行为 |
-| 当前正式 Release | [`v1.4.0`](https://github.com/JY129279/dsh-context-compression-options/releases/tag/v1.4.0)，非 draft、非 prerelease；发布状态以 GitHub `releases/latest` 为准 |
+| 当前正式 Release | [`v1.5.0`](https://github.com/JY129279/dsh-context-compression-options/releases/tag/v1.5.0)，非 draft、非 prerelease；发布状态以 GitHub `releases/latest` 为准 |
 | 历史官方渠道验收 | `v1.3.0 → v1.3.1` 经 HMR 文件替换接管；回执、哈希与实机观察见 [v1.3.1-runtime-verification.json](evidence/v1.3.1-runtime-verification.json)。该记录不代表 v1.3.2 已真机验收 |
 
 自动更新器只接受仓库的官方 Release 资产地址。它不会安装预发布版、同日重新打标签的同版本、较低版本或带构建元数据的版本字符串。

@@ -409,6 +409,56 @@ export class ContextStore {
     return { id, deleted: true, originalSessionUntouched: true }
   }
 
+  /**
+   * Remove every indexed snapshot for one conversation, or all conversations
+   * when sessionId is null. This is the explicit "delete all past backups"
+   * action: unexpired and recoverable snapshots are included. Only this
+   * plugin's external files and their index entries are removed.
+   */
+  deleteSnapshots({ sessionId = null, confirm = false } = {}) {
+    if (confirm !== true) throw new CcoError('CONFIRM_REQUIRED', '删除全部过往备份需要明确确认。')
+    if (sessionId !== null && !safeSessionId(sessionId)) throw new CcoError('INVALID_SESSION_ID', '会话身份格式无效。')
+    this.index = this.#loadIndex()
+    const targets = this.index.snapshots.filter(m => sessionId === null || m.sessionId === sessionId)
+    const deleted = []
+    const failed = []
+    let freedBytes = 0
+    for (const meta of targets) {
+      try {
+        if (!safeSnapshotId(meta.id)) throw new CcoError('INVALID_SNAPSHOT_ID', '快照身份格式无效。')
+        const resolved = path.resolve(meta.path)
+        if (path.basename(resolved) !== `${meta.id}.json`) {
+          throw new CcoError('UNSAFE_SNAPSHOT_PATH', '索引中的快照路径未通过安全校验，未删除该文件。')
+        }
+        try {
+          fs.unlinkSync(resolved)
+        } catch (error) {
+          if (error?.code !== 'ENOENT') throw error
+        }
+        deleted.push(meta.id)
+        freedBytes += Number(meta.sizeBytes) || 0
+      } catch (error) {
+        failed.push({ id: meta.id, message: String(error?.message ?? error).slice(0, 300) })
+      }
+    }
+    if (deleted.length > 0) {
+      const removed = new Set(deleted)
+      this.index.snapshots = this.index.snapshots.filter(s => !removed.has(s.id))
+      this.#saveIndex()
+    }
+    return {
+      scope: sessionId === null ? 'all' : 'session',
+      sessionId,
+      requestedCount: targets.length,
+      deletedCount: deleted.length,
+      deletedIds: deleted,
+      freedBytes,
+      failed,
+      complete: failed.length === 0,
+      originalSessionUntouched: true,
+    }
+  }
+
   notices() {
     const now = this.now()
     this.index = this.#loadIndex()

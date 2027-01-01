@@ -83,6 +83,7 @@
 | `POST /snapshot/extend` | 延长到期时间 | 改索引中的到期字段 |
 | `POST /snapshot/snooze` | 延后提醒 | 只改 `snoozedUntil` |
 | `POST /snapshot/delete` | 删除指定外置快照 | 删插件副本及索引，不碰 DSH 日志 |
+| `POST /snapshots/delete` | 删除全部过往备份（可按会话限定） | 必须 `confirm:true`；删插件副本及索引，不碰 DSH 日志 |
 | `POST /rollback/preview` | 计算同会话回退是否允许及影响 | 只读 |
 | `POST /rollback` | 确认执行恢复卡回退 | 追加 DSH 事件并冻结安全副本 |
 | `GET /notices` | 合并所有快照的到期/临期提醒 | 只读，不自动续期或删除 |
@@ -446,6 +447,20 @@ UI 映射：`S=5/5 原文级`、`A=4/5 结构化级`、`B=3/5 结论级`、`C=2/
 ```
 
 清理只删除索引指向的、文件名等于 `<id>.json` 的插件外置副本及索引项；文件本已缺失也可移除索引项。路径安全检查失败 `UNSAFE_SNAPSHOT_PATH`，真实删除 I/O 失败 `SNAPSHOT_DELETE_FAILED`。不会删除 DSH 会话日志、其他快照、标注或设置，也不会回滚已经发生的压缩。
+
+### 5.8 `POST /snapshots/delete`
+
+```json
+{"sessionId": "session-demo-001", "confirm": true}
+```
+
+`confirm` 必须严格为 `true`，否则 `CONFIRM_REQUIRED`。省略 `sessionId` 或传空值删除本插件全部对话的外置快照；传有效会话 ID 只删除该会话。未到期、仍可回退的副本也会被删除。成功响应：
+
+```json
+{"ok":true,"scope":"session","sessionId":"session-demo-001","requestedCount":2,"deletedCount":2,"deletedIds":["snap-demo"],"freedBytes":2048,"failed":[],"complete":true,"originalSessionUntouched":true}
+```
+
+每个文件仍须通过 `<id>.json` 路径安全校验；不可删除的条目保留在索引中并列入 `failed`，此时 `complete:false`。只改本插件外置文件与索引，不删除 DSH 会话日志、标注、设置或当前上下文。
 
 ## 6. 回退接口
 

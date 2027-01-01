@@ -11,7 +11,7 @@ globalThis.window = { __ModuleLoader__: { load(d) { definition = d } } }
 await import('../client.js')
 const require = createRequire(import.meta.url)
 const client = definition.factory(require)
-const { CSS, Row, GradeSummary, NoticeModal, LocatorOverlay, ArchiveView, SettingsPage, UpdateControls, StatusToast, createStore, revealLocatedMessage, labelOpacity, setLabelOpacity, clampLabelOpacity, readLabelOpacity, persistLabelOpacity, LABEL_OPACITY_KEY } = client._internals
+const { CSS, Row, GradeSummary, NoticeModal, LocatorOverlay, ArchiveView, SettingsPage, UpdateControls, StatusToast, createStore, noticeSignature, revealLocatedMessage, labelOpacity, setLabelOpacity, clampLabelOpacity, readLabelOpacity, persistLabelOpacity, LABEL_OPACITY_KEY } = client._internals
 
 test('client manifest factory id matches package and registers through formal DSH slots', () => {
   assert.equal(definition.id, 'dsh-context-compression-options')
@@ -210,12 +210,27 @@ test('expanded row exposes full original, automatic reasons, optional subitems, 
 test('reminder modal merges due and expired snapshots, offers extension/snooze/cleanup and never auto-deletes', () => {
   const base = { sessionId: 'session-ui-test', kind: 'pre-compaction', createdAt: Date.now(), expiresAt: Date.now() + 86400000, sizeBytes: 1024 }
   const notices = { expired: [{ ...base, id: 'snap-expired-a', sequence: 2 }, { ...base, id: 'snap-expired-b', sequence: 3 }], due: [{ ...base, id: 'snap-due-c', sequence: 4 }], count: 3 }
-  const html = renderToStaticMarkup(require('react').createElement(NoticeModal, { notices, onAction() {} }))
+  const html = renderToStaticMarkup(require('react').createElement(NoticeModal, { notices, onAction() {}, onClose() {} }))
   assert.match(html, /role="dialog"/); assert.match(html, /已到期（应用关闭期间错过的提醒也在这里列出）/); assert.match(html, /即将到期/)
   for (const id of ['snap-expired-a', 'snap-expired-b', 'snap-due-c']) assert.ok(html.includes(id))
   assert.match(html, /到期项全部延期/); assert.match(html, /清理全部到期项/); assert.match(html, /稍后提醒（24 小时）/); assert.match(html, /清理副本/)
+  assert.match(html, /删除全部备份/); assert.match(html, /title="删除全部过往备份"/)
+  assert.match(html, />关闭<\/button>/)
   assert.match(html, /到期不会静默删除/)
   assert.match(html, /type="number" min="1" max="3650"/)
+  const signature = noticeSignature(notices)
+  assert.equal(noticeSignature({ expired: notices.expired.slice().reverse(), due: notices.due.slice() }), signature)
+  assert.notEqual(noticeSignature({ ...notices, due: [...notices.due, { ...base, id: 'snap-due-d', sequence: 5 }] }), signature)
+  assert.notEqual(noticeSignature({ ...notices, expired: [...notices.expired, notices.due[0]], due: [] }), signature)
+})
+
+test('reminder dismissal signature stays stable across polls and reopens for new or newly expired notices', () => {
+  const base = { sessionId: 'session-ui-test', kind: 'pre-compaction', createdAt: Date.now(), expiresAt: Date.now() + 86400000, sizeBytes: 1024 }
+  const notices = { expired: [{ ...base, id: 'snap-expired-a', sequence: 2 }], due: [{ ...base, id: 'snap-due-c', sequence: 4 }], count: 2 }
+  const signature = noticeSignature(notices)
+  assert.equal(noticeSignature({ expired: notices.expired.map(s => ({ ...s })), due: notices.due.map(s => ({ ...s })) }), signature)
+  assert.notEqual(noticeSignature({ ...notices, due: [...notices.due, { ...base, id: 'snap-due-d', sequence: 5 }] }), signature)
+  assert.notEqual(noticeSignature({ ...notices, expired: [...notices.expired, { ...notices.due[0] }], due: [] }), signature)
 })
 
 test('locator overlay provides explicit return-to-board entry and failure/success wording', () => {
@@ -233,10 +248,11 @@ test('archive view exposes read-only view/download, disabled rollback for tamper
   const now = Date.now()
   const base = { sessionId: 'session-ui-test', kind: 'pre-compaction', trigger: 'manual', createdAt: now - 1000, expiresAt: now + 100000, createdAtIso: new Date(now - 1000).toISOString(), expiresAtIso: new Date(now + 100000).toISOString(), sizeBytes: 2048, messageCount: 7, sequence: 1, schemaVersion: 1, verification: 'ok', redacted: false, rollbackAvailable: true, dueForReminder: false, outcome: 'committed', sha256: 'a'.repeat(64), path: 'E:\\snapshots\\a.json' }
   const snaps = [{ ...base, id: 'snap-good', expired: false }, { ...base, id: 'snap-bad', sequence: 2, verification: 'tampered', verificationError: '校验值不一致', rollbackAvailable: false, rollbackBlockedReason: '校验值不一致', expired: true, outcome: 'committed' }]
-  const html = renderToStaticMarkup(require('react').createElement(ArchiveView, { sessionId: 'session-ui-test', snapshots: snaps, archiveDays: 7, setArchiveDays() {}, onRefresh() {}, onView() {}, onRollback() {}, onExtend() {}, onClean() {}, busyId: null, toast: null }))
+  const html = renderToStaticMarkup(require('react').createElement(ArchiveView, { sessionId: 'session-ui-test', snapshots: snaps, archiveDays: 7, setArchiveDays() {}, onRefresh() {}, onDeleteAll() {}, onView() {}, onRollback() {}, onExtend() {}, onClean() {}, busyId: null, toast: null }))
   assert.match(html, /这里只列本插件实际冻结、独立校验的副本。原生压缩快照不会冒充可回退/)
   assert.match(html, /只读查看原文/); assert.match(html, /下载原件/); assert.match(html, /原地回退/)
   assert.match(html, /校验异常/); assert.match(html, /仅只读（不可回退）/); assert.match(html, /已到期/); assert.match(html, /清理到期副本/)
+  assert.match(html, /删除全部备份/); assert.match(html, /删除全部过往备份/)
   assert.match(html, /href="\/api\/context-compression-options\/snapshot\/download\?id=snap-good"/)
 })
 

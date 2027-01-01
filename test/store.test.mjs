@@ -113,6 +113,35 @@ test('cleanup boundary deletes only the selected expired external copy and index
   } finally { f.cleanup() }
 })
 
+test('delete-all-past backups removes every indexed copy for the selected scope, including unexpired copies, and leaves session logs intact', () => {
+  const f = fixture()
+  try {
+    const a = freeze(f.store).meta
+    const b = freeze(f.store, { text: '第二份未到期' }).meta
+    const c = freeze(f.store, { sessionId: 'session-other' }).meta
+    const originalLog = path.join(f.home, 'original-session.log'); fs.writeFileSync(originalLog, 'append-only original')
+    assert.throws(() => f.store.deleteSnapshots({ sessionId: 'session-store-test' }), e => e.code === 'CONFIRM_REQUIRED')
+    assert.equal(fs.existsSync(a.path), true)
+
+    const scoped = f.store.deleteSnapshots({ sessionId: 'session-store-test', confirm: true })
+    assert.equal(scoped.complete, true)
+    assert.equal(scoped.deletedCount, 2)
+    assert.deepEqual(scoped.deletedIds.sort(), [a.id, b.id].sort())
+    assert.equal(fs.existsSync(a.path), false)
+    assert.equal(fs.existsSync(b.path), false)
+    assert.equal(fs.existsSync(c.path), true, 'another conversation is untouched')
+    assert.equal(f.store.listSnapshots('session-store-test').length, 0)
+    assert.deepEqual(f.store.listSnapshots().map(x => x.id), [c.id])
+
+    const all = f.store.deleteSnapshots({ confirm: true })
+    assert.equal(all.scope, 'all')
+    assert.equal(all.deletedCount, 1)
+    assert.equal(fs.existsSync(c.path), false)
+    assert.equal(f.store.listSnapshots().length, 0)
+    assert.equal(fs.readFileSync(originalLog, 'utf8'), 'append-only original')
+  } finally { f.cleanup() }
+})
+
 test('annotations save immediately, preserve timestamps/history, redact notes, and reset restores automatic', () => {
   const f = fixture()
   try {
