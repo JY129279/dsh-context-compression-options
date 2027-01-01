@@ -1,0 +1,55 @@
+{
+  "schema": "context-compression-options/release-verification/v1",
+  "version": "1.3.2",
+  "tag": "v1.3.2",
+  "sourceCommit": "ca0945a0cd9de276219dfdfb1d3632b79a1699b6",
+  "release": {
+    "url": "https://github.com/JY129279/dsh-context-compression-options/releases/tag/v1.3.2",
+    "publishedAt": "2026-12-26T18:06:34Z",
+    "draft": false,
+    "prerelease": false
+  },
+  "automated": {
+    "command": "npm run check",
+    "completedAt": "2026-12-26T19:01:54.674Z",
+    "node": "v26.15.0",
+    "npm": "11.21.3",
+    "syntaxChecks": [
+      "node --check index.js",
+      "node --check client.js"
+    ],
+    "tests": 72,
+    "passed": 72,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "exitCode": 0,
+    "coverageAddedInThisRelease": [
+      "Injected DSH token estimator governs required S/A content, selected optional B/C items and footer estimates.",
+      "A cards no longer emit inferred status, trigger, next-step or owner fields; only verbatim excerpt and user-authored notes remain.",
+      "B/C wording presents archive locations as plugin-queryable anchors that the model cannot open directly.",
+      "Hover previews are labelled redacted estimates, not guarantees of the next model request.",
+      "hotUpdate and autoInstallUpdate default to false; existing checksum verification, rollback and success acknowledgement remain."
+    ]
+  },
+  "assets": [
+    {
+      "name": "dsh-context-compression-options-1.3.2.tgz",
+      "sizeBytes": 147115,
+      "sha256": "bbb9b653cf7f369f9fb9b0239b6ad9b347bded8b059e28ef5f22b3eedbd64cb2"
+    },
+    {
+      "name": "dsh-context-compression-options-latest.tgz",
+      "sizeBytes": 147115,
+      "sha256": "bbb9b653cf7f369f9fb9b0239b6ad9b347bded8b059e28ef5f22b3eedbd64cb2"
+    }
+  ],
+  "boundaries": {
+    "scope": "Offline automated regression and official release asset integrity only.",
+    "realDesktopUiReverified": false,
+    "installedCopyVisualReviewReverified": false,
+    "officialChannelHotUpdateToThisVersionVerified": false,
+    "historicalRuntimeEvidence": "v1.3.1-runtime-verification.json",
+    "note": "v1.3.1 desktop and official-channel hot-update evidence remains historical and is not evidence that v1.3.2 was installed, activated or visually reviewed. This file was added to the repository after the v1.3.2 release to record the re-run and acceptance boundary; it does not claim to be inside the published v1.3.2 tarball."
+  }
+}

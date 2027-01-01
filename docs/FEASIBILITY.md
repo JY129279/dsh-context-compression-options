@@ -51,11 +51,11 @@
 2. **真实 `/compact` 与实际模型调用。** 在临时 `DSH_HOME` 的普通 web profile 中，通过真实 UI 输入 `/compact`，后端记录 `committed`、估计重建卡 621 tokens、被替换范围 720 tokens（为该受控合成会话把测试 profile 的 `rebuildBudgetTokens` 设为 800；产品默认 12000）。随后在 UI 发送新输入，本机回环 Anthropic-Messages 仿真 provider 捕获到实际 `POST /v1/messages`：`messages` 4 条，角色依次 `user, assistant, user, system`。第一条 user 是完整优先级卡，包含 S 逐字原文、手动备注与手动升为 S 的原文；紧随其后是未改写的原生 assistant 尾窗；被脱敏的假密钥形态值不在请求中。并非只检查 `deriveMessages()`：这是 DSH adapter 实际发出的 HTTP 请求体。证据：`docs/evidence/actual-provider-request-summary.json`。
 3. **同会话回退。** 另一份无密钥形态值的受控会话真实执行 `/compact`，冻结可恢复快照；再从 UI 发出一条压缩后的新输入并收到仿真回答。确认警告后回退：同一 session id、标题/cwd 不变，日志追加而非改写；插件先冻结安全副本。再从 UI 发新输入，抓到下一次实际 `/v1/messages`：角色 `user, system`，唯一 user 内容含 `原地回退恢复卡 v1` 与原快照原文、包含回退后的新输入，**不包含**被移出的压缩后输入；同时原始压缩日志中该被移出输入仍存在，日志共有两个 `compaction/start`（`priority-rebuild-v1` → `rollback-restore-v1`）。这证明实际影响下一请求，也证明回退是恢复卡语义、不是原生多角色逐消息还原。
 4. **真实 UI 与设置。** Chromium/Edge 无头驱动真实 DSH 页面：主标签栏三个 tab 为 `对话｜轨迹｜上下文压缩选项`；13 条可信用户输入回填，助手回复/运行时上下文未列；长代码/链接行 `-webkit-line-clamp:2` 且控制列始终可见；展开、手定等级、备注自动保存、稳定 `data-chat-node-key`（`13:input-message<id>`）定位与黑框高亮、返回入口保留展开状态；插件设置页由真实 `plugins.bundle.config` slot 渲染，实测无效路径拒绝并保留原设置，有效路径校验复制迁移 3 份快照、旧副本保留；重启隔离 DSH 后路径/默认保存期/提前提醒小时数仍生效。到期提醒把 2 份已到期 + 1 份即将到期合并显示，逐份清理只删指定快照副本、对其他快照及原始会话目录无影响；到期项由用户显式延期，不静默删除。
-5. **自动化（首次公开版基线）。** 当次 `npm test`：44 项全部通过，覆盖分级/否定极性/新旧决定/手额覆盖与恢复/仅可信用户回填/预算冲突/完整性门/真实 DSH 内存服务上的 compactNow、自动压力入口、回退、安全副本恢复/篡改拒绝/快照校验、脱敏/提醒/延期/清理/目录迁移/失败回滚等。此后版本新增的回归与当前 70 项结果不由这段历史记录代替。
+5. **自动化（首次公开版基线）。** 当次 `npm test`：44 项全部通过，覆盖分级/否定极性/新旧决定/手额覆盖与恢复/仅可信用户回填/预算冲突/完整性门/真实 DSH 内存服务上的 compactNow、自动压力入口、回退、安全副本恢复/篡改拒绝/快照校验、脱敏/提醒/延期/清理/目录迁移/失败回滚等。此后版本新增的回归与当前 72 项结果不由这段历史记录代替。
 
 ## 仍然存在的边界
 
 - 官方五个随附 preset 的覆盖与 DSH 0.3.0-rc.2 配置绑定。若用户 profile 的后层又重写 preset 并挂载原生后端，那些 Agent 不走本插件；版本升级后需重新运行 `scripts/sync-presets.mjs` 并实测。`engines.dsh` 下限按运行时 rc.2 声明，但只对 rc.2 出具上述验证。
 - 自动压力/溢出监听在与真实 DSH 相同的 in-memory `SessionStore + TokenMeter + CompactionEngine` 服务上测试；隔离 GUI 实测走的是真实根 `/compact` 手动入口，未声称已让真实模型自动跨过压力阈值。
 - 快照外部副本遇到密钥形态字符串会脱敏并关闭回退（只读保存），避免把凭据写入外置副本；S 原文进入模型上下文时保持逐字（不脱敏），这是“S 直通”的必要条件，但不会把未脱敏 S 写进插件榜单或外置快照。
-- 本插件的设置保存于 `DSH_HOME/context-compression-options/settings.json`（原子读写，路径来自配置行/插件自有状态），不直接改写主 profile 的 `cordis.patch.yml`。
+- 本插件的设置保存于 `DSH_HOME/dsh-context-compression-options/settings.json`（原子读写，路径来自配置行/插件自有状态），不直接改写主 profile 的 `cordis.patch.yml`。

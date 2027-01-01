@@ -1,9 +1,9 @@
 # 上下文压缩选项
 
 > 给 DeepSeek Harness（DSH）一张可检查、可纠正、可存档的**上下文保留优先级榜**。
-> 适用并实测于 DSH **0.3.0-rc.2** · 当前版本 **1.3.2** · MIT · [更新日志](CHANGELOG.md) · [更新与发布文档](docs/UPDATE.md) · [接口文档](docs/API.md)
+> 适用并实测于 DSH **0.4.0-rc.2** · 当前版本 **1.4.0** · MIT · [更新日志](CHANGELOG.md) · [更新与发布文档](docs/UPDATE.md) · [接口文档](docs/API.md)
 
-> **1.3.2 先让保留卡可信，再谈自动更新：** A 级不再猜状态/触发条件/下一步/负责人，只保留原文摘录和用户备注；B/C 的 `session://` 改称归档位置，模型不能直接打开；预算改用 DSH 的 `tokenMeter.estimateMessage()`（无此能力时才用保守离线估计）；热更新检查与自动安装都要显式开启，默认 `false`。这是可信度与默认边界补丁，未宣称完成 v1.3.2 真机热更新验收，详见 [CHANGELOG](CHANGELOG.md)。
+> **1.4.0 适配 DSH 0.4.0-rc.2：** 溢出恢复从已移除的 `agent/request-error` 迁到 `agent/request-finish`；五份预设接管补丁按新版本官方预设重新生成，并保留同组的 `tool-result-pruner`。详见 [CHANGELOG](CHANGELOG.md)。
 
 对话变长后，DSH 会压缩旧上下文。这个插件让你在压缩前决定**什么绝不能丢、什么只需留结论和归档位置、什么可以丢掉**：它接管压缩后端，把按优先级重建的卡片真正送入下一次模型请求，并在替换前把原文存成独立的校验快照。
 
@@ -28,7 +28,7 @@
 
 ## 安装
 
-要求 **DSH 0.3.0-rc.2**（其他版本未实测；随附 preset 覆盖由该版本生成）。
+要求 **DSH 0.4.0-rc.2**（其他版本未实测；随附 preset 覆盖由该版本生成）。
 
 - **推荐安装方式**：在 DSH「插件」中搜索或添加本插件；也可从 [Releases](https://github.com/JY129279/dsh-context-compression-options/releases) 下载版本化 tgz / `latest.tgz`，在「插件 → 添加插件」选本地包。
 - **命令行**：
@@ -53,7 +53,7 @@ updateCheckIntervalHours: 6
 |---|---|
 | 检查 | 仅访问官方仓库 `JY129279/dsh-context-compression-options` 的 GitHub `releases/latest`；只接受 `vX.Y.Z` 稳定版，只升级到比当前更高的版本，不降级、不安装预发布。启动约数秒后检查一次，此后按间隔；手动按钮强制重查。 |
 | 校验 | 必须同时取得 GitHub API 的资产摘要（若提供）与 `SHA256SUMS.txt`，两者须一致且匹配下载字节。gzip/tar 在内存中检查校验和、大小上限、路径与条目类型；拒绝越界路径、链接、重复/截断条目、错误包名/版本或缺少 Host/Client 的包。校验失败不触碰当前插件。 |
-| 暂存 | 只写入 `DSH_HOME/context-compression-options/updates/`，不写系统目录，不修改会话、标注、快照或快照目录设置。 |
+| 暂存 | 只写入 `DSH_HOME/dsh-context-compression-options/updates/`，不写系统目录，不修改会话、标注、快照或快照目录设置。 |
 | 热替换 | 仅当当前插件位于已安装的 `node_modules/<包名>` 时：把校验后的文件解压到同目录兄弟暂存目录，原子改名旧安装为备份，再将新版换入；把 profile 的依赖引用更新为对应官方版本 URL，最后调用 DSH `hmr.runExclusive(() => hmr.reconcileProfile([]))`。DSH HMR 检测安装文件变化，停止旧 fiber、逐出模块并导入新文件，浏览器同页热替换。**不在运行中卸载并重装同名包**，因为那样会复用旧 Loader 命名空间。 |
 | 结果确认 | **旧实例不能自己宣布成功**：替换前把目标版本、attemptId、进程号写入更新状态；新版本构造时核对“当前版本 == 目标版本且同进程”才原子标记为「已热更新，无需重启」，并清理备份。旧闭包只轮询这个确认或回滚。 |
 | 降级与恢复 | 只有新版构造确认才保留新文件；若 HMR 报错或迟迟未确认，原子恢复旧安装目录与 profile 依赖引用，再请求 HMR 载回旧版并显示失败。宿主未启用 HMR 时交给官方 Plugin Manager 安装，并明确显示「重启后生效」，不谎称已热生效。 |
@@ -80,10 +80,10 @@ updateCheckIntervalHours: 6
 
 ### 接管范围
 
-DSH 0.3.0-rc.2 的 Web 组合把压缩后端放在随附 presets 中。本包用声明式 bundle patch：
+DSH 0.4.0-rc.2 的 Web 组合把压缩后端放在随附 presets 中。本包用声明式 bundle patch：
 
 - 根 `cordis.patch.yml` 禁用原生 `compaction-basic`、启用根 `/compact` 并插入本插件；
-- `presets/takeover-*.patch.yml` 由 `scripts/sync-presets.mjs` 从已安装的官方 `standard / chat / ptc / minimal / cordis` 定义生成，仅移除隔离 compression 组，让它们解析到根优先级服务。
+- `presets/takeover-*.patch.yml` 由 `scripts/sync-presets.mjs` 从已安装的官方 `standard / chat / ptc / minimal / cordis` 定义生成，仅移除隔离组里的 `compaction-basic` / `command-compact` 行（同组的 `tool-result-pruner` 等行保留），让它们解析到根优先级服务。
 
 不修改 DSH 安装目录或手改 profile。若你在自己的 profile 后层重新挂载原生后端或覆盖回原生，那些 Agent 仍走原生；升级 DSH 后应重新同步 preset 并复测。
 
@@ -102,7 +102,7 @@ DSH 0.3.0-rc.2 的 Web 组合把压缩后端放在随附 presets 中。本包用
 
 | 字段 | 默认 | 含义 |
 |---|---:|---|
-| `snapshotDirectory` | `''` → `DSH_HOME/context-compression-options/snapshots` | 快照目录，推荐在设置页迁移 |
+| `snapshotDirectory` | `''` → `DSH_HOME/dsh-context-compression-options/snapshots` | 快照目录，推荐在设置页迁移 |
 | `defaultRetentionDays` | `7` | 新快照保存天数，1–3650 |
 | `reminderLeadHours` | `24` | 提前提醒小时数，1–720 |
 | `autoCompaction` | `true` | 自动压力/溢出监听 |
@@ -113,7 +113,7 @@ DSH 0.3.0-rc.2 的 Web 组合把压缩后端放在随附 presets 中。本包用
 | `autoInstallUpdate` | `false` | 显式 `true` 才在后台检查发现并校验新包后自动排队安装；默认由用户确认安装 |
 | `updateCheckIntervalHours` | `6` | 后台检查间隔（1–168 小时） |
 
-插件自有状态位于 `DSH_HOME/context-compression-options/`：`settings.json`、`index.json`、`annotations/<sessionId>.json`、`updates/state.json` 与暂存的更新 tgz。升级/热更新不迁移或删除这些数据。配置字段通过 bundle patch 修改；榜头按钮和设置页负责日常操作。
+插件自有状态位于 `DSH_HOME/dsh-context-compression-options/`：`settings.json`、`index.json`、`annotations/<sessionId>.json`、`updates/state.json` 与暂存的更新 tgz。升级/热更新不迁移或删除这些数据。配置字段通过 bundle patch 修改；榜头按钮和设置页负责日常操作。
 
 ## 隐私与安全
 
@@ -129,7 +129,7 @@ npm ci
 npm test
 ```
 
-当前版本 **72 项自动化测试全部通过**（`npm test`，Node v26.15.0）：包括 S/A/B/C/D 分级、极性与新旧决定、手定/备注/脱敏、真实 DSH 内存服务上的压缩与自动压力入口、预算/完整性门、注入估算器贯穿可选条目与页脚、A 不再输出推断字段、脱敏预览弱化承诺、快照原子写入与篡改拒绝、到期/延期/清理边界、目录迁移回滚、同会话回退/安全副本、定位几何确认、等级悬停的逐条脱敏投影/预算省略/凭据隔离/静态渲染、纯黑蒙版只调背景且文字保持不透明、蒙版偏好的实时同步/持久化/越界夹紧及存储异常回退，以及热更新的版本比较、摘要双源校验、恶意归档、错误包身份、HMR 成功、无 HMR 重启降级、失败自动恢复、重启状态区分及更新默认不自动。1.3.2 没有重新做真实桌面 UI 或正式发布渠道热更新验收。
+当前版本 **75 项自动化测试全部通过**（`npm test`，Node v26.15.0）：包括 S/A/B/C/D 分级、极性与新旧决定、手定/备注/脱敏、真实 DSH 内存服务上的压缩与自动压力入口、`agent/request-finish` 溢出恢复只对上下文超窗重试一次、预算/完整性门、注入估算器贯穿可选条目与页脚、A 不再输出推断字段、脱敏预览弱化承诺、快照原子写入与篡改拒绝、到期/延期/清理边界、目录迁移回滚、同会话回退/安全副本、定位几何确认、等级悬停的逐条脱敏投影/预算省略/凭据隔离/静态渲染、纯黑蒙版只调背景且文字保持不透明、蒙版偏好的实时同步/持久化/越界夹紧及存储异常回退，以及热更新的版本比较、摘要双源校验、恶意归档、错误包身份、HMR 成功、无 HMR 重启降级、失败自动恢复、重启状态区分及更新默认不自动。1.4.0 只做 0.4.0-rc.2 兼容迁移与预设重生成，没有重新做真实桌面 UI 或正式发布渠道热更新验收。
 
 隔离真实 DSH Web UI 验收材料见 [docs/evidence](docs/evidence) 与 [docs/FEASIBILITY.md](docs/FEASIBILITY.md)：实际 provider 请求、压缩/回退、设置迁移、到期提醒和定位回归均由浏览器自动化驱动，截图位于 `screenshots/`。仓库内的界面截图是 1.0.x 的历史基线，画面不含后来的版本/热更新控件与悬停蒙版滑杆，未冒充 1.3.1 截图；1.3.1 的界面验收见 [v1.3.1 实机记录](docs/evidence/v1.3.1-runtime-verification.json) 和 [蒙版自动化报告](docs/evidence/mask-opacity-report.json)。1.3.2 是逻辑、预算与默认边界修复，未重做桌面验收。
 
@@ -139,12 +139,12 @@ npm test
 2. 自动压力路径在真实 DSH 服务栈上集成测试，隔离 GUI 端到端实测走真实 `/compact`；未声称在真实云端模型上跨过自动阈值。
 3. 自动分级是本地确定性启发式，不调用 LLM；复杂语义可能误判，请用逐条手定额纠正。重建卡不保留原模型对旧工具的长篇推理，B/C 细节需回原日志或快照查。
 4. 没有可替换的平衡范围时返回空操作/报错，不改上下文；原生压缩快照不读取、不冒充可回退。
-5. 热替换依赖 DSH 0.3.0-rc.2 的 HMR 模块替换机制；无 HMR 时调用官方 `pluginManager` 装好待重启，二者都不可用时只保留校验下载与发布页提示。旧版恢复失败的最终兜底是从官方 Release 手动重装。
-6. 仅对 DSH 0.3.0-rc.2 实测；其他 DSH 版本、用户后层覆盖回原生后端、自定义 preset 不在已验证范围。
+5. 热替换依赖 DSH 0.4.0-rc.2 的 HMR 模块替换机制；无 HMR 时调用官方 `pluginManager` 装好待重启，二者都不可用时只保留校验下载与发布页提示。旧版恢复失败的最终兜底是从官方 Release 手动重装。
+6. 仅对 DSH 0.4.0-rc.2 实测；其他 DSH 版本、用户后层覆盖回原生后端、自定义 preset 不在已验证范围。
 
 ## 许可与发布
 
 MIT，见 [LICENSE](LICENSE)。产品定位见 [PRODUCT.md](PRODUCT.md)，详细变更见 [CHANGELOG.md](CHANGELOG.md)，更新/排错与发布清单见 [docs/UPDATE.md](docs/UPDATE.md)，HTTP、配置、状态及内部模块接口见 [docs/API.md](docs/API.md)，源码依据与边界见 [docs/FEASIBILITY.md](docs/FEASIBILITY.md)。
 
 - GitHub Releases 提供版本化 tgz、稳定别名 `dsh-context-compression-options-latest.tgz`、`SHA256SUMS.txt` 与 `release-manifest.json`，也是热更新的唯一官方来源。
-- dshmarket 收录通过 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/26360) 的目录 PR 完成。上游对新仓库有创建满 1 天的硬门槛；**PR 未合并/未索引前不能称作已上架**，实际状态见 [docs/evidence/dshmarket-submission-status.json](docs/evidence/dshmarket-submission-status.json) 与 PR 页面。
+- dshmarket 收录通过 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/26360) 的目录 PR 完成。上游对新仓库有创建满 1 天的硬门槛。截至 `2026-12-27T00:02:01Z`：PR check 与 Submission gate 均已通过，PR 已于 `2026-12-26T19:46:25Z` 合并，上游 `main` 生成的中英文 README 已包含本插件；但市场读取的 npm 目录包 `dsh-plugin-catalog@2026.1226.41232` 仍不含本条目，官网部署运行尚在观察中，因此当前状态是**提交已合并、待目录发布，仍不能称作市场已上架**。实际状态与证据见 [docs/evidence/dshmarket-submission-status.json](docs/evidence/dshmarket-submission-status.json) 与 PR 页面。

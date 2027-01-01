@@ -1,4 +1,4 @@
-/* 上下文压缩选项 — DSH 0.3 Client plugin. Plain ModuleLoader factory (no Harness private imports). */
+/* 上下文压缩选项 — DSH 0.4 Client plugin. Plain ModuleLoader factory (no Harness private imports). */
 window.__ModuleLoader__.load({
   id: 'dsh-context-compression-options',
   factory(require) {

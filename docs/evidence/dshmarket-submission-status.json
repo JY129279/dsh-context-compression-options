@@ -1,59 +1,102 @@
 {
-  "observedAt": "2026-12-25T11:36:21.630Z",
+  "observedAt": "2026-12-27T00:02:01Z",
   "repository": "https://github.com/JY129279/dsh-context-compression-options",
   "repositoryCreatedAt": "2026-12-24T22:26:02Z",
-  "release": "https://github.com/JY129279/dsh-context-compression-options/releases/tag/v1.3.1",
-  "releaseCommit": "eb3d71a4c5f25bec9d6dca04cdcf6c7a752a9c1e",
-  "releasePublishedAt": "2026-12-25T11:21:07Z",
+  "release": "https://github.com/JY129279/dsh-context-compression-options/releases/tag/v1.3.2",
+  "releaseCommit": "ca0945a0cd9de276219dfdfb1d3632b79a1699b6",
+  "releasePublishedAt": "2026-12-26T18:06:34Z",
   "submission": {
     "pullRequest": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/26360",
     "pullRequestNumber": 26360,
-    "state": "open",
-    "merged": false,
-    "indexed": false,
-    "mergeable": true,
-    "mergeableState": "unstable",
+    "state": "closed",
+    "draft": false,
+    "merged": true,
+    "mergedAt": "2026-12-26T19:46:25Z",
+    "mergeCommitSha": "09a3b4d313630904fb845007ff1860191102eee3",
     "branch": "add-dsh-context-compression-options",
     "headRepo": "JY129279/awesome-dsh-plugin",
-    "headCommit": "01bb50787dbec229e3f448d90ab0d1f8f6f8647a",
-    "title": "docs(plugin): update JY129279/dsh-context-compression-options for v1.3.1",
+    "headCommit": "ba724893db3110c300671be152e2efbbd95fce1d",
+    "title": "docs(plugin): update JY129279/dsh-context-compression-options for v1.3.2",
     "changedFiles": 1,
     "additions": 7,
     "deletions": 0,
-    "commits": 7,
+    "commits": 10,
+    "updatedAt": "2026-12-26T19:46:25Z",
     "updatedEntry": [
       "data/plugins/JY129279__dsh-context-compression-options.yml"
     ],
-    "entryBlobSha": "149eace82229bf67e2898c6f820ff25f3ee03ef2",
-    "descriptionRefreshedFor": "v1.3.1: retention previews, pure-black hover backdrop mask with background-only opacity, reliable locate and checksum-verified HMR hot updates",
+    "entryBlobSha": "c677e99b849715f9489fc0ae496d8010cdb2bd53",
+    "descriptionRefreshedFor": "v1.3.2: A keeps verbatim excerpts and user-authored notes without guessed status fields; reconstruction budgets use the DSH token estimator when available; checksum-verified update checks are opt-in with automatic installation off by default",
     "tarball": "https://github.com/JY129279/dsh-context-compression-options/releases/latest/download/dsh-context-compression-options-latest.tgz",
-    "tarballSha256": "d9d2795d5049bebdc40730314e227391611948e8ca203cae1b37873e762b4304"
+    "tarballSha256": "bbb9b653cf7f369f9fb9b0239b6ad9b347bded8b059e28ef5f22b3eedbd64cb2"
   },
   "pullRequestCheck": {
     "name": "PR check",
     "jobName": "check",
-    "workflowRunId": 51777828479,
-    "jobId": 160070040668,
-    "url": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/actions/runs/51777828479/job/160070040668",
-    "startedAt": "2026-12-25T11:27:59Z",
-    "completedAt": "2026-12-25T11:31:26Z",
+    "workflowRunId": 51988746326,
+    "jobId": 160741812236,
+    "url": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/actions/runs/51988746326/job/160741812236",
+    "startedAt": "2026-12-26T18:18:59Z",
+    "completedAt": "2026-12-26T18:21:45Z",
     "status": "completed",
     "conclusion": "success",
-    "note": "Every step of the actual check job passed, including npm ci, stale-fork guard, plugin entry directory and generated README consistency, awesome-lint, added-date/capability-disclosure/discussion-adoption/entry-path/published-npm-identity/targeted-probe/screenshot-version tests, and build."
+    "note": "Every step of the actual check job passed, including npm ci, stale-fork guard, plugin entry directory and generated README consistency, awesome-lint, added-date/capability-disclosure/discussion-adoption/entry-path/published-npm-identity/targeted-probe/screenshot-version tests, and build (locale parity, date derivation, templates)."
   },
   "submissionGate": {
     "name": "Submission gate",
     "workflow": ".github/workflows/pr-gate.yml",
-    "checkRunId": 160072048659,
-    "url": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/runs/160072048659",
-    "startedAt": "2026-12-25T11:33:03Z",
-    "completedAt": "2026-12-25T11:33:03Z",
+    "checkRunId": 160743650152,
+    "url": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/runs/160743650152",
+    "startedAt": "2026-12-26T18:23:35Z",
+    "completedAt": "2026-12-26T18:23:35Z",
     "status": "completed",
-    "conclusion": "failure",
-    "rawMessage": "repository is 0.5 days old (needs 1) — nothing to do: this check re-runs by itself and should clear in about 11h. No need to resubmit, push, or close and reopen; the age bar is the only thing failing here."
+    "conclusion": "success",
+    "rawMessage": "Entries look good",
+    "summary": "All 1 submitted entry passes: `dsh.bundle` declared, repo old enough, enough commits."
   },
-  "reason": "Only repository age: 0.5 days old; minimum is 1 day. The corrected v1.3.1 entry passed the PR check; the gate explicitly reports that the age bar is the only failure.",
-  "earliestEligibleAtUtc": "2026-12-25T22:26:02Z",
-  "earliestEligibleAtAsiaShanghai": "2026-12-26T06:26:02+08:00",
-  "nextStep": "Keep PR 26360 open. Upstream says no resubmission, extra push, or reopening is needed; it re-runs by itself and should clear after the time above. Recheck PR 26360 and its live checks after that time. Only after the PR is merged and indexed may the status be called listed."
+  "upstream": {
+    "mainCommit": "24352479c91a24c27148a5713b40849c96124604",
+    "generatedReadmesContainEntry": true,
+    "generatedReadmesChecked": [
+      "README.md",
+      "README.zh.md"
+    ],
+    "readmeWorkflowRun": {
+      "name": "Sync READMEs from data/plugins",
+      "runId": 52020923485,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-26T22:52:59Z"
+    },
+    "siteBuildObserved": {
+      "name": "Build site from README",
+      "runId": 52020956825,
+      "event": "workflow_run",
+      "status": "in_progress",
+      "createdAt": "2026-12-26T22:53:01Z",
+      "updatedAt": "2026-12-26T22:53:13Z",
+      "observedAt": "2026-12-26T23:59:00Z",
+      "note": "Deployment is not confirmed. A direct HTTPS request to awesome-dsh-plugin.com from this host was reset, so the generated official plugins.json was not independently verified."
+    }
+  },
+  "publishedCatalog": {
+    "package": "dsh-plugin-catalog",
+    "latestVersion": "2026.1226.41232",
+    "publishedAt": "2026-12-26T16:18:33.639Z",
+    "catalogSha": "0485b887458bfaeb9e247130e034c39a093b54e71c5a48cd10b74d978b7d6b50",
+    "pluginCount": 17549,
+    "containsEntry": false,
+    "checkedAt": "2026-12-27T00:02:01Z",
+    "registriesAgreeingOnVersion": [
+      "https://registry.npmjs.org/dsh-plugin-catalog",
+      "https://registry.npmmirror.com/dsh-plugin-catalog",
+      "https://mirrors.cloud.tencent.com/npm/dsh-plugin-catalog"
+    ],
+    "note": "The downloaded npm tarball was inspected directly. Its metadata timestamp is earlier than the 19:46:25Z PR merge, so the published package predates the merged entry and cannot contain it."
+  },
+  "marketListed": false,
+  "status": "submission_merged_waiting_for_catalog_publish",
+  "reason": "The v1.3.2 entry passed both checks, PR 26360 was merged at 2026-12-26T19:46:25Z, and upstream generated READMEs contain the entry. However, the latest published npm catalog package checked at 2026-12-27T00:02:01Z is still 2026.1226.41232, published at 16:18:33Z before the merge, and its 17,549 entries do not contain this plugin. Upstream only publishes the npm catalog on scheduled or manually dispatched runs, not on ordinary merge pushes. The merged status therefore does not yet mean listed in the market.",
+  "nextStep": "Do not resubmit or reopen the PR. Wait for upstream to publish a dsh-plugin-catalog version newer than 2026.1226.41232 that contains the plugin, and confirm the official site deployment. Until then the plugin is merged upstream but not confirmed listed in the market. Recheck the catalog package and the market search result."
 }

@@ -1,6 +1,6 @@
 # 接口文档
 
-适用版本：**上下文压缩选项 v1.3.2**（DSH `0.3.0-rc.2`）。本文先定义浏览器端与 Host 插件之间实际使用的 HTTP 接口，再列出配置、更新状态和仅供维护者使用的内部模块边界。
+适用版本：**上下文压缩选项 v1.4.0**（DSH `0.4.0-rc.2`）。本文先定义浏览器端与 Host 插件之间实际使用的 HTTP 接口，再列出配置、更新状态和仅供维护者使用的内部模块边界。
 
 更新策略、制品校验和恢复流程另见 [更新与发布文档](UPDATE.md)。
 
@@ -762,7 +762,7 @@ UI 映射：`S=5/5 原文级`、`A=4/5 结构化级`、`B=3/5 结论级`、`C=2/
   - `compactRegion(start, end, agent, signal)`：对指定原生 surface 起止节点接管，不能提交时抛错。
 - 控制面方法：`getBoard(sessionId)`、`annotate(sessionId,id,patch)`、`rollbackPreview(sessionId,snapshotId)`、`rollback(sessionId,snapshotId,options?)`、`extendSnapshot(id,days)`、`snoozeSnapshot(id,hours)`、`deleteSnapshot(id,onlyIfExpired=false)`、`readSessionEvents(sessionId)`、`disposeStore()`。`options` 为 `{confirm:boolean,expectedSeq?:number, signal?:AbortSignal}`。
 - 只读属性：`version`（运行版本）、`snapshotDirectory`、`store`（`ContextStore`）、`updater`（`HotUpdater`）、`startedAt`。
-- 自动监听仅在 `autoCompaction !== false` 时注册：`agent/pre-step` 尝试 `pressure`；`agent/request-error` 仅在上下文窗口超限、未取消且该 Agent 未达到一次重试预算时尝试 `context-overflow`，提交产生新 surface 后返回 `{kind:'retry'}`；`agent/status` idle 与新的 assistant 消息清理重试记录。失败保留原上下文并写插件状态。
+- 自动监听仅在 `autoCompaction !== false` 时注册：`agent/pre-step` 尝试 `pressure`；`agent/request-finish` 仅在结束原因为 `error`/`aborted`、`reason.failure.code` 为 `CONTEXT_WINDOW_EXCEEDED`、未取消且该 Agent 未达到一次重试预算时尝试 `context-overflow`，提交产生新 surface 后返回 `{kind:'retry'}`；`agent/status` idle 与新的 assistant 消息清理重试记录。失败保留原上下文并写插件状态。
 
 `buildPriorityCard(...)` 的返回值另含 `retention:{schemaVersion,items,omitted,stats,tokens}`，是同一张待写卡的脱敏逐条投影；`getBoard` 在其上补充 `available:true`、`scope:"next-rebuild"`、`budgetTokens` 和 `rowIndex`。引擎给 `buildPriorityCard` 注入 `estimate`（优先调用 Host `tokenMeter.estimateMessage()`）；它同时决定 S/A 必需项是否冲突、逐条 B/C 是否入选、必需页脚与最终完整性门。投影构建失败时 `getBoard` 仍返回榜单，只把 `retention.available` 置为 `false`；S/A 必需内容、预算校验、模型可见重建卡文本与提交结果均不以预览为替代。`PriorityCompactionEngine.getBoard` 是只读控制面，不获取压缩锁，也不改变 `lastEngine`。
 
@@ -814,7 +814,7 @@ UI 映射：`S=5/5 原文级`、`A=4/5 结构化级`、`B=3/5 结论级`、`C=2/
 
 ## 12. 本地持久化格式
 
-这些是插件自有文件的可观察结构，便于备份、迁移和排错；不是建议手改的写入 API。手改可能造成索引/摘要不一致或状态不守恒，正常操作应走 HTTP/页面。目录以 `DSH_HOME/context-compression-options/` 为根（默认 `~/.dsh/...`）。
+这些是插件自有文件的可观察结构，便于备份、迁移和排错；不是建议手改的写入 API。手改可能造成索引/摘要不一致或状态不守恒，正常操作应走 HTTP/页面。目录以 `DSH_HOME/dsh-context-compression-options/` 为根（默认 `~/.dsh/...`）。
 
 | 文件 | 格式与边界 |
 |---|---|

@@ -269,12 +269,25 @@ export class HotUpdater {
     const fresh = this.#freshState()
     const saved = this.#readPersisted()
     if (!saved || typeof saved !== 'object' || saved.schema !== UPDATE_SCHEMA) return fresh
+    const finishedStatuses = ['installing', 'updated', 'restart-required', 'staged']
+    const savedTarget = parseStableVersion(saved.targetVersion)
+    // Check results and install errors belong to the generation that wrote them. When a newer
+    // version has already taken over, an older failed check must not keep the UI on "update
+    // incomplete". The one cross-version record to keep is a handoff targeting this running
+    // version; those statuses are reconciled below.
+    if (typeof saved.currentVersion === 'string' && saved.currentVersion !== this.currentVersion) {
+      const handoff = savedTarget && finishedStatuses.includes(saved.status) && compareVersions(this.currentVersion, saved.targetVersion) === 0
+      if (!handoff) {
+        this.#cleanupSwapBackup(saved.recovery)
+        atomicWriteJson(this.stateFile, fresh)
+        return fresh
+      }
+    }
     const state = { ...fresh, ...saved, currentVersion: this.currentVersion, error: saved.error ?? null }
     if (!['idle', 'up-to-date', 'available', 'checking', 'downloading', 'installing', 'failed', 'updated', 'restart-required'].includes(state.status)) state.status = 'idle'
-    const target = parseStableVersion(state.targetVersion)
+    const target = savedTarget
     if (target) {
       const cmp = compareVersions(this.currentVersion, state.targetVersion)
-      const finishedStatuses = ['installing', 'updated', 'restart-required', 'staged']
       if (cmp === 0 && finishedStatuses.includes(state.status) && saved.processId === process.pid) {
         state.status = 'updated'
         state.previousVersion = state.previousVersion ?? saved.previousVersion ?? null

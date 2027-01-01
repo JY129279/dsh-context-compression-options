@@ -1,0 +1,190 @@
+{
+  "kind": "copy-audit",
+  "checkedAt": "2026-12-25T13:38:36.415Z",
+  "scope": [
+    "GitHub release titles and v1.3.1 notes",
+    "GitHub repository About description",
+    "marketplace entry en/zh descriptions",
+    "marketplace PR title/body"
+  ],
+  "product": "上下文压缩选项",
+  "repo": "JY129279/dsh-context-compression-options",
+  "repoDescriptionBefore": "上下文压缩选项 — DSH 0.3.0-rc.2 插件：按保留优先级榜重建压缩上下文，榜头 S/A/B/C/D 悬停可查看实际保留程度与逐条脱敏预览，并可实时调节纯黑蒙版背景透明度（文字保持不透明）；支持输入定级与定位、压缩前存档、带边界的同会话回退，以及校验官方更新后的 HMR 热更新。",
+  "repoDescriptionAfter": "上下文压缩选项：面向 DeepSeek Harness（DSH 0.3.0-rc.2）的本地优先插件。用可编辑的 S/A/B/C/D 保留优先级榜接管上下文压缩，支持逐条定级与定位、脱敏悬停预览、压缩前存档、同会话回退到插件重建的恢复卡，以及校验后的热更新。",
+  "releaseChanges": [
+    {
+      "id": 497248852,
+      "tag": "v1.3.1",
+      "before": "v1.3.1 — 悬停标签纯黑蒙版与可调背景透明度",
+      "after": "上下文压缩选项 v1.3.1",
+      "bodyChanged": true
+    },
+    {
+      "id": 497232079,
+      "tag": "v1.3.0",
+      "before": "v1.3.0 — 悬停标签可调不透明度",
+      "after": "上下文压缩选项 v1.3.0",
+      "bodyChanged": false
+    },
+    {
+      "id": 497213332,
+      "tag": "v1.2.4",
+      "before": "v1.2.4 — 跨版本接管写入本次完成时间",
+      "after": "上下文压缩选项 v1.2.4",
+      "bodyChanged": false
+    },
+    {
+      "id": 497205516,
+      "tag": "v1.2.2",
+      "before": "v1.2.2 · 浅色主题主按钮可读性修复",
+      "after": "上下文压缩选项 v1.2.2",
+      "bodyChanged": false
+    },
+    {
+      "id": 497200874,
+      "tag": "v1.2.1",
+      "before": "v1.2.1 · 更新结果提示可见性修复",
+      "after": "上下文压缩选项 v1.2.1",
+      "bodyChanged": false
+    },
+    {
+      "id": 497191694,
+      "tag": "v1.2.0",
+      "before": "v1.2.0 · 上下文压缩选项",
+      "after": "上下文压缩选项 v1.2.0",
+      "bodyChanged": false
+    },
+    {
+      "id": 497161407,
+      "tag": "v1.1.0",
+      "before": "v1.1.0 · 上下文压缩选项",
+      "after": "上下文压缩选项 v1.1.0",
+      "bodyChanged": false
+    },
+    {
+      "id": 496675065,
+      "tag": "v1.0.1",
+      "before": "v1.0.1 — 上下文压缩选项 1.0.1",
+      "after": "上下文压缩选项 v1.0.1",
+      "bodyChanged": false
+    }
+  ],
+  "releases": [
+    {
+      "id": 497248852,
+      "tag_name": "v1.3.1",
+      "name": "上下文压缩选项 v1.3.1",
+      "draft": false,
+      "prerelease": false,
+      "published_at": "2026-12-25T11:21:07Z",
+      "target_commitish": "eb3d71a4c5f25bec9d6dca04cdcf6c7a752a9c1e",
+      "assetCount": 4
+    },
+    {
+      "id": 497232079,
+      "tag_name": "v1.3.0",
+      "name": "上下文压缩选项 v1.3.0",
+      "draft": false,
+      "prerelease": false,
+      "published_at": "2026-12-25T11:00:09Z",
+      "target_commitish": "d7fdb2b4c31f094e982d52cc177754ba3354fce9",
+      "assetCount": 4
+    },
+    {
+      "id": 497213332,
+      "tag_name": "v1.2.4",
+      "name": "上下文压缩选项 v1.2.4",
+      "draft": false,
+      "prerelease": false,
+      "published_at": "2026-12-25T10:37:40Z",
+      "target_commitish": "8e387d746acf82d64e13b8524e68c40cfc7cb5f9",
+      "assetCount": 4
+    },
+    {
+      "id": 497209509,
+      "tag_name": "v1.2.3",
+      "name": "上下文压缩选项 v1.2.3",
+      "draft": false,
+      "prerelease": false,
+      "published_at": "2026-12-25T10:32:32Z",
+      "target_commitish": "e24cb4c40136f1f7c48f8238bc1c15ab15b6486e",
+      "assetCount": 4
+    },
+    {
+      "id": 497205516,
+      "tag_name": "v1.2.2",
+      "name": "上下文压缩选项 v1.2.2",
+      "draft": false,
+      "prerelease": false,
+      "published_at": "2026-12-25T10:27:39Z",
+      "target_commitish": "main",
+      "assetCount": 4
+    },
+    {
+      "id": 497200874,
+      "tag_name": "v1.2.1",
+      "name": "上下文压缩选项 v1.2.1",
+      "draft": false,
+      "prerelease": false,
+      "published_at": "2026-12-25T10:22:04Z",
+      "target_commitish": "main",
+      "assetCount": 4
+    },
+    {
+      "id": 497191694,
+      "tag_name": "v1.2.0",
+      "name": "上下文压缩选项 v1.2.0",
+      "draft": false,
+      "prerelease": false,
+      "published_at": "2026-12-25T10:11:24Z",
+      "target_commitish": "e5cf4b775efe1a8f0b58ffd3cdb656b8e651f49f",
+      "assetCount": 4
+    },
+    {
+      "id": 497161407,
+      "tag_name": "v1.1.0",
+      "name": "上下文压缩选项 v1.1.0",
+      "draft": false,
+      "prerelease": false,
+      "published_at": "2026-12-25T09:35:27Z",
+      "target_commitish": "fc1787ba3c05b32f9ecb3fcdd25b7c67dd8d1a7b",
+      "assetCount": 4
+    },
+    {
+      "id": 496675065,
+      "tag_name": "v1.0.1",
+      "name": "上下文压缩选项 v1.0.1",
+      "draft": false,
+      "prerelease": false,
+      "published_at": "2026-12-24T22:30:54Z",
+      "target_commitish": "main",
+      "assetCount": 4
+    }
+  ],
+  "marketplace": {
+    "pullRequest": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/26360",
+    "mergeable_state": "clean",
+    "checkRuns": [
+      {
+        "name": "check",
+        "status": "completed",
+        "conclusion": "success",
+        "startedAt": "2026-12-25T13:34:33Z",
+        "completedAt": "2026-12-25T13:37:44Z",
+        "url": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/actions/runs/51793145290/job/160118946931"
+      }
+    ],
+    "merged": false,
+    "headCommit": "b9a393e2b850cb0ee6ace5489fef5bf62a84dc2f",
+    "commitUrl": "https://github.com/JY129279/awesome-dsh-plugin/commit/b9a393e2b850cb0ee6ace5489fef5bf62a84dc2f",
+    "entryBlobSha": "1e02b5cb0b97154c8ae4bfaa59ed0bcf8b3fc3b5",
+    "title": "docs(plugin): update JY129279/dsh-context-compression-options for v1.3.1",
+    "beforeHead": "01bb50787dbec229e3f448d90ab0d1f8f6f8647a",
+    "description": "url: https://github.com/JY129279/dsh-context-compression-options\nname: JY129279/dsh-context-compression-options\ncategory: session\ndescription:\n  en: 'Rebuilds compacted DSH context from an editable S/A/B/C/D retention-priority board of trusted user inputs, with per-input grading, redacted hover previews, pre-compression snapshots, same-session rollback to a plugin-reconstructed restore card, and checksum-verified hot updates.'\n  zh: '根据可信用户输入的可编辑 S/A/B/C/D 保留优先级榜重建 DSH 压缩后的上下文，支持逐条定级、脱敏悬停预览、压缩前存档、同会话回退到插件重建的恢复卡，以及校验后的热更新。'\ntarball: https://github.com/JY129279/dsh-context-compression-options/releases/latest/download/dsh-context-compression-options-latest.tgz\n",
+    "state": "open",
+    "entryPath": "data/plugins/JY129279__dsh-context-compression-options.yml",
+    "afterHead": "b9a393e2b850cb0ee6ace5489fef5bf62a84dc2f",
+    "mergeable": true
+  },
+  "note": "文案更正不改变包内容、版本、校验摘要、快照或热更新协议。源代码 README/CHANGELOG/docs 的术语同步与 locale 错字修正保存在工作区，未发布为新包。"
+}

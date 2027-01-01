@@ -1,5 +1,5 @@
 /**
- * DSH 0.3.0-rc.2 compaction backend and local control-plane for 上下文压缩选项.
+ * DSH 0.4.0-rc.2 compaction backend and local control-plane for 上下文压缩选项.
  * The engine replaces the native `ctx.compaction` only because the bundle patch disables
  * `compaction-basic`; its commits are ordinary surface replacements in the append-only log.
  */
@@ -132,7 +132,8 @@ export default class PriorityCompactionEngine extends CompactionEngine {
       const agent = this.overflowAgents.get(session)
       if (agent !== undefined) this.overflowRetries.delete(agent)
     })
-    ctx.on('agent/request-error', async ({ agent, failure, signal }, next) => {
+    ctx.on('agent/request-finish', async ({ agent, reason, signal }, next) => {
+      const failure = reason?.kind === 'error' || reason?.kind === 'aborted' ? reason.failure : null
       if (failure?.code !== CONTEXT_WINDOW_EXCEEDED_CODE || signal?.aborted) return next()
       const key = agent.session?.id ?? agent.id
       this.overflowAgents.set(agent.session, agent)

@@ -77,6 +77,29 @@ test('automatic pressure path uses the same engine, records an open-turn bracket
   } finally { await h.dispose() }
 })
 
+test('overflow recovery listens on agent/request-finish and retries only context-window failures once', async () => {
+  const h = await createHarness({ config: { autoCompaction: true, autoThresholdTokens: 1_000_000, rebuildBudgetTokens: 700 } })
+  try {
+    const s = await h.createSession('session-engine-overflow')
+    seed(s)
+    const agent = makeAgent(s, h.agents)
+    const signal = new AbortController().signal
+    let nextCalls = 0
+    const finish = reason => h.ctx.waterfall('agent/request-finish', { agent, reason, signal }, async () => { nextCalls++; return undefined })
+    assert.equal(await finish({ kind: 'stop' }), undefined, 'a successful attempt is delegated unchanged')
+    assert.equal(nextCalls, 1)
+    assert.equal(h.engine.store.listSnapshots(s.id).length, 0, 'successful finish triggers no compaction')
+    s.append('turn/start', { turn: 1 })
+    const generation = s.surface.replaceGeneration
+    const reason = { kind: 'error', failure: { code: 'CONTEXT_WINDOW_EXCEEDED', message: 'context window exceeded' } }
+    assert.deepEqual(await finish(reason), { kind: 'retry' }, 'context-window failure compacts and asks the loop to resend')
+    assert.ok(s.surface.replaceGeneration > generation)
+    assert.equal(h.engine.store.listSnapshots(s.id)[0].kind, 'pre-auto-compaction')
+    assert.equal(await finish(reason), undefined, 'the same agent is not retried a second time')
+    assert.equal(nextCalls, 2)
+  } finally { await h.dispose() }
+})
+
 test('S/A budget conflict and freeze failure preserve original surface and log without taking over', async () => {
   const h = await createHarness({ config: { rebuildBudgetTokens: 30 } })
   try {

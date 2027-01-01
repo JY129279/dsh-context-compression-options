@@ -1,6 +1,6 @@
 # 更新与发布文档
 
-本文对应「上下文压缩选项」**v1.3.2**，说明两件不同但相关的事：
+本文对应「上下文压缩选项」**v1.4.0**，说明两件不同但相关的事：
 
 1. **使用者如何更新已安装的插件**：自动检查、手动检查、热更新、无 HMR 时重启生效，以及失败后的恢复。
 2. **维护者发布下一个版本时必须满足的契约**：版本号、Release 资产、校验清单、归档内容和回归验证。
@@ -11,16 +11,16 @@
 
 ## 1. 版本状态
 
-| 项目 | v1.3.2 的值 |
+| 项目 | v1.4.0 的值 |
 |---|---|
 | 包名 | `dsh-context-compression-options` |
-| 插件运行时 | DSH `0.3.0-rc.2`（`engines.dsh: ^0.3.0-rc.2`，仅该版本实测） |
+| 插件运行时 | DSH `0.4.0-rc.2`（`engines.dsh: ^0.4.0-rc.2`，仅该版本实测） |
 | Node.js | `>=20`；在 Node 24+ 上可把系统受信根并入默认 CA 集 |
 | 官方更新仓库 | `JY129279/dsh-context-compression-options` |
 | 最新稳定版入口 | `https://api.github.com/repos/JY129279/dsh-context-compression-options/releases/latest` |
 | 版本化更新包 | `https://github.com/JY129279/dsh-context-compression-options/releases/download/vX.Y.Z/dsh-context-compression-options-X.Y.Z.tgz` |
 | 默认更新行为 | `hotUpdate:false`、`autoInstallUpdate:false`：不后台检查、不自动安装；显式开启检查后间隔 6 小时，安装仍需确认。v1.3.1 及更早版本保留各自当时行为 |
-| 当前正式 Release | [`v1.3.2`](https://github.com/JY129279/dsh-context-compression-options/releases/tag/v1.3.2)，非 draft、非 prerelease；发布状态以 GitHub `releases/latest` 为准 |
+| 当前正式 Release | [`v1.4.0`](https://github.com/JY129279/dsh-context-compression-options/releases/tag/v1.4.0)，非 draft、非 prerelease；发布状态以 GitHub `releases/latest` 为准 |
 | 历史官方渠道验收 | `v1.3.0 → v1.3.1` 经 HMR 文件替换接管；回执、哈希与实机观察见 [v1.3.1-runtime-verification.json](evidence/v1.3.1-runtime-verification.json)。该记录不代表 v1.3.2 已真机验收 |
 
 自动更新器只接受仓库的官方 Release 资产地址。它不会安装预发布版、同日重新打标签的同版本、较低版本或带构建元数据的版本字符串。
@@ -129,7 +129,7 @@ dsh plugin --profile <PROFILE> add <官方版本化 TGZ 路径或 Release URL>
 
 ### 4.3 文件落点
 
-`DSH_HOME` 默认是用户主目录的 `.dsh`；可用环境变量覆盖。插件自有根目录为 `DSH_HOME/context-compression-options/`。
+`DSH_HOME` 默认是用户主目录的 `.dsh`；可用环境变量覆盖。插件自有根目录为 `DSH_HOME/dsh-context-compression-options/`。
 
 | 路径 | 内容 | 更新时如何处理 |
 |---|---|---|
@@ -192,7 +192,7 @@ dsh plugin --profile <PROFILE> add <官方版本化 TGZ 路径或 Release URL>
 
 ### 5.1 v1.3.1 历史实机回执
 
-下面不是测试构建或回环更新源，而是已安装的正式版从本项目官方 GitHub Release 更新后的记录。原始状态文件位于 `DSH_HOME/context-compression-options/updates/state.json`，整理后的回执见 [v1.3.1-runtime-verification.json](evidence/v1.3.1-runtime-verification.json)。
+下面不是测试构建或回环更新源，而是已安装的正式版从本项目官方 GitHub Release 更新后的记录。原始状态文件位于 `DSH_HOME/dsh-context-compression-options/updates/state.json`，整理后的回执见 [v1.3.1-runtime-verification.json](evidence/v1.3.1-runtime-verification.json)。
 
 | 项目 | 实际值 |
 |---|---|
@@ -243,4 +243,4 @@ dsh plugin --profile <PROFILE> add <官方版本化 TGZ 路径或 Release URL>
 
 - 路由、请求/响应字段、同步错误与配置默认值：[docs/API.md](API.md)。
 - 可信证据：[locate-regression-report.json](evidence/locate-regression-report.json)、[hot-update-acceptance-report.json](evidence/hot-update-acceptance-report.json)、[mask-opacity-report.json](evidence/mask-opacity-report.json)、[v1.3.1-runtime-verification.json](evidence/v1.3.1-runtime-verification.json)。
-- 市场提交是另一套流程，其实际状态只以 [dshmarket-submission-status.json](evidence/dshmarket-submission-status.json) 与对应 PR 为准。
+- 市场提交是另一套流程，其实际状态只以 [dshmarket-submission-status.json](evidence/dshmarket-submission-status.json) 与对应 PR 为准。目录 PR 合并后，上游还要等夜间或手动任务发布新的 npm 目录包；在该包及市场查询结果包含本插件前，不把“已合并”写成“市场已上架”。

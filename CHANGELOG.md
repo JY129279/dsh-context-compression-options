@@ -2,6 +2,17 @@
 
 本项目遵循语义化版本；发布日期按 Asia/Shanghai。
 
+## [1.4.0] — 2027-01-02
+
+### 适配 DSH 0.4.0-rc.2
+
+- **溢出恢复迁移到新事件**：DSH 0.4 已移除 `agent/request-error`，改为监听 `agent/request-finish`；仅当 `reason.kind` 为 `error`/`aborted` 且 `reason.failure.code === 'CONTEXT_WINDOW_EXCEEDED'` 时尝试优先级重建并返回 `{ kind: 'retry' }`，成功的请求直接 `next()`，不会被重发。
+- **按 0.4.0-rc.2 官方预设重新生成五份 `takeover-*.patch.yml`**：同步脚本现在只移除隔离组里的 `compaction-basic` 与 `command-compact` 行，保留同组新增的 `tool-result-pruner` 及其 `isolate` 设置；`chat`/`minimal` 的组因此被整组移除，`standard`/`ptc`/`cordis` 保留修剪器行。
+- `engines.dsh` 升为 `^0.4.0-rc.2`；peer/dev 依赖同步到 0.4.0-rc.2（Cordis 4.3.0），锁文件同步更新。
+- 新增 `agent/request-finish` 回归：成功尝试原样委派、超窗失败压缩并重试一次、同一 Agent 不再二次重试。
+
+`npm test` **75 项通过 / 0 失败**，`npm run check` 通过。
+
 ## [1.3.2] — 2026-12-27
 
 ### Changed — 先让保留卡可信，再谈自动更新
@@ -87,7 +98,7 @@
 
 - 榜头新增版本号、更新状态、检查更新与立即热更新按钮；启动后与每 6 小时检查官方 GitHub `releases/latest`，仅升级到更高稳定版，可配置关闭或改为只提示。
 - 从官方 Release 读取版本化 tgz、`SHA256SUMS.txt` 与 GitHub 产出的资产摘要并交叉核对；包字节 SHA-256 不匹配、摘要冲突、错误包名/版本、缺少 Host/Client、路径越界、链接/重复/截断条目均在内存校验阶段拒绝。
-- 校验包暂存到插件自有 `DSH_HOME/context-compression-options/updates/`。HMR 路径在已安装副本的 `node_modules` 下将新版写成兄弟暂存目录，旧版改名为备份、新版原子换入，更新 profile 依赖引用为官方版本 URL，再触发 `hmr.runExclusive(() => hmr.reconcileProfile([]))`。由 DSH 的正常陈旧模块替换启动新 Host 与 Client，不重启进程、不改会话/标注/快照/设置。
+- 校验包暂存到插件自有 `DSH_HOME/dsh-context-compression-options/updates/`。HMR 路径在已安装副本的 `node_modules` 下将新版写成兄弟暂存目录，旧版改名为备份、新版原子换入，更新 profile 依赖引用为官方版本 URL，再触发 `hmr.runExclusive(() => hmr.reconcileProfile([]))`。由 DSH 的正常陈旧模块替换启动新 Host 与 Client，不重启进程、不改会话/标注/快照/设置。
 - 实测发现运行中 `removeBundle` 再安装同名 tgz 会复用旧 Loader 命名空间，因此热路径不采用该方式；无 HMR 时才由官方 `pluginManager.installBundle` 安装并提示重启。备份仅在新版确认接管后删除；失败则恢复旧安装、profile 引用并请求 HMR 载回旧版。
 - 新版本构造时以进程身份与 attemptId 确认真正接管并写回 `updated`，旧实例不会把文件已换入误报成热生效。
 - Node 24+ 将系统 CA 并入默认信任集，兼容受管机器的 TLS 检查而不关闭证书验证。

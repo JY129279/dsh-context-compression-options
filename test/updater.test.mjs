@@ -115,7 +115,7 @@ test('stable semantic version comparison rejects down/partial/prerelease version
   assert.equal(isNewerVersion(NEXT_VERSION, PLUGIN_VERSION), true)
   assert.equal(isNewerVersion(PLUGIN_VERSION, NEXT_VERSION), false)
   assert.equal(isNewerVersion('garbage', '1.1.0'), false)
-    assert.equal(PLUGIN_VERSION, '1.3.2')
+    assert.equal(PLUGIN_VERSION, '1.4.0')
 })
 
 test('automatic update checking and installation are both opt-in defaults', () => {
@@ -129,6 +129,52 @@ test('automatic update checking and installation are both opt-in defaults', () =
     assert.equal(checkOnly.snapshot().autoInstall, false, 'checking alone must not opt into automatic installation')
     const explicit = new HotUpdater({ updatesDirectory: ws.updatesDirectory, currentVersion: PLUGIN_VERSION, enabled: true, autoInstall: true })
     assert.equal(explicit.snapshot().autoInstall, true)
+  } finally { ws.cleanup() }
+})
+
+test('a stale failed check from the previous installed version is cleared after takeover', () => {
+  const ws = workspace()
+  try {
+    fs.mkdirSync(ws.updatesDirectory, { recursive: true })
+    const stateFile = path.join(ws.updatesDirectory, 'state.json')
+    // Exact shape left on disk when the previous generation's manual check failed, then the
+    // verified v1.3.2 package loaded. The failed record has no targetVersion.
+    fs.writeFileSync(stateFile, JSON.stringify({
+      schema: UPDATE_SCHEMA, currentVersion: '1.3.1', status: 'failed',
+      message: '检查更新失败：官方更新源返回 HTTP 403。GitHub API 限流；稍后重试即可。',
+      latestVersion: '1.3.1', available: false, previousVersion: null, targetVersion: null,
+      lastCheckAt: '2026-12-26T19:03:02.256Z', completedAt: null, updatedAt: '2026-12-26T19:03:02.540Z',
+      releaseUrl: 'https://github.com/JY129279/dsh-context-compression-options/releases/tag/v1.3.1',
+      assetName: null, sha256: null, sizeBytes: null,
+      error: { code: 'UPDATE_HTTP_ERROR', message: '官方更新源返回 HTTP 403。GitHub API 限流；稍后重试即可。' },
+      recovery: null, attemptId: 'old-attempt', processId: 13168,
+    }))
+    const restored = updaterFor(ws, async () => { throw new Error('restore must not touch the network') }).snapshot()
+    assert.equal(restored.currentVersion, PLUGIN_VERSION)
+    assert.equal(restored.status, 'idle')
+    assert.equal(restored.message, '尚未检查更新。')
+    assert.equal(restored.error, null)
+    assert.equal(restored.available, false)
+    assert.equal(restored.lastCheckAt, null)
+    const persisted = JSON.parse(fs.readFileSync(stateFile, 'utf8'))
+    assert.equal(persisted.currentVersion, PLUGIN_VERSION)
+    assert.equal(persisted.status, 'idle')
+    assert.equal(persisted.error, null)
+  } finally { ws.cleanup() }
+})
+
+test('a failed check from the still-running version remains visible until manually retried', () => {
+  const ws = workspace()
+  try {
+    fs.mkdirSync(ws.updatesDirectory, { recursive: true })
+    fs.writeFileSync(path.join(ws.updatesDirectory, 'state.json'), JSON.stringify({
+      schema: UPDATE_SCHEMA, currentVersion: PLUGIN_VERSION, status: 'failed',
+      message: '检查更新失败：官方更新源返回 HTTP 403。', latestVersion: PLUGIN_VERSION, available: false,
+      targetVersion: null, error: { code: 'UPDATE_HTTP_ERROR', message: 'HTTP 403' },
+    }))
+    const restored = updaterFor(ws, async () => { throw new Error('restore must not touch the network') }).snapshot()
+    assert.equal(restored.status, 'failed')
+    assert.equal(restored.error.code, 'UPDATE_HTTP_ERROR')
   } finally { ws.cleanup() }
 })
 
